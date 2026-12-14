@@ -6,7 +6,7 @@
 
     <groupId>com.svi</groupId>
     <artifactId>TicTacToe-WebService</artifactId>
-    <version>0.1-SNAPSHOT</version>
+    <version>1.0.0</version>
     <packaging>war</packaging>
 
     <name>TicTacToe-WebService</name>
