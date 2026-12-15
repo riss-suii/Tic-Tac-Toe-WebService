@@ -1,0 +1,48 @@
+package com.svi.service;
+
+import com.svi.dto.request.SaveMoveRequest;
+import com.svi.exception.InvalidRequestException;
+import com.svi.exception.RecordNotFoundException;
+import com.svi.model.Move;
+import com.svi.repository.MoveRepository;
+import com.svi.utils.FlatFileUtil;
+import com.svi.utils.GameResult;
+import com.svi.utils.MoveValidator;
+
+import javax.enterprise.context.ApplicationScoped;
+import javax.inject.Inject;
+import java.util.List;
+import java.util.Locale;
+
+@ApplicationScoped
+public class GameService {
+
+    @Inject
+    private MoveRepository repository;
+
+    public Move saveMove(SaveMoveRequest request) {
+        Move move = MoveValidator.validate(request);
+        repository.save(move);
+        return move;
+    }
+
+    public List<String> listGameIds() {
+        return repository.findAllGameIds();
+    }
+
+    public List<Move> getMoves(String gameId) {
+        String id = requireUuid(gameId);
+        List<Move> moves = repository.findByGame(id);
+        if (moves.isEmpty()) throw new RecordNotFoundException("Game " + id + " not found");
+        return moves;
+    }
+
+    public String getResult(String gameId) {
+        return GameResult.of(getMoves(gameId));
+    }
+
+    static String requireUuid(String value) {
+        if (!FlatFileUtil.isUuid(value)) throw new InvalidRequestException("id must be a UUID");
+        return value.toLowerCase(Locale.ROOT);
+    }
+}

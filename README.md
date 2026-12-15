@@ -1,0 +1,97 @@
+# Tic Tac Toe Web Service
+
+A Jakarta EE (JAX-RS) REST service that records tic-tac-toe moves. Every game is stored as one
+text file, so no database is needed.
+
+## Run
+
+Java 8+ is required. The Maven Wrapper is included.
+
+```
+./mvnw clean package payara-micro:start
+```
+
+The context root comes from `src/main/webapp/WEB-INF/glassfish-web.xml` (`/tictactoeserver`), so the API is at
+`http://localhost:8080/tictactoeserver/api/v1`. Check it with `GET /api/v1/health`.
+
+## Configuration
+
+Settings are in `src/main/resources/application.properties`. Each setting can be overridden by a JVM system property, an environment variable, or a `<context-param>` in `WEB-INF/web.xml`. The precedence is system property, environment variable, context parameter, then this file.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `records.path` | `records` | Folder holding the game files. A relative path is resolved against the server's working directory. |
+| `cors.allowed.origin` | `*` | Sent as `Access-Control-Allow-Origin`. Set a single origin such as `http://localhost:3000` to restrict it. |
+
+## Endpoints
+
+Base path `/api/v1`. All bodies are JSON.
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/health` | `200` with `status: UP`, or `503` with `status: DOWN` if the records folder is not writable |
+| POST | `/games/moves` | Save a move. `201` on success |
+| GET | `/games` | List the ids of all games |
+| GET | `/games/{gameId}/moves` | Moves of a game, in the order they were saved |
+| GET | `/games/{gameId}/result` | `X`, `O`, `DRAW` or `IN_PROGRESS` |
+| GET | `/players/{playerId}/games` | Games a player took part in |
+| GET | `/players/{playerId}/moves` | Every move a player made |
+
+Save-move body:
+
+```json
+{
+  "gameid": "8f14e45f-ceea-4f7a-9d0b-1f3a8f0c2a11",
+  "playerid": "0b9f5c1e-6d3a-4e5b-8a77-3c2d1e0f9a10",
+  "symbol": "X",
+  "location": 4,
+  "datesave": "2026-12-16 06:30:00"
+}
+```
+
+`gameid` and `playerid` are UUIDs, `symbol` is `X` or `O`, `location` is the cell `0`-`8`
+(left to right, top to bottom) and `datesave` is `yyyy-MM-dd HH:mm:ss`.
+
+### Validation and errors
+
+The request body is checked with Bean Validation (`@NotNull`, `@Valid`, `@Pattern`, `@Min`, `@Max`), path
+ids are checked with `@Pattern`, and the service re-checks the move (including impossible dates).
+Failures return a JSON body with a fixed message; details go to the server log.
+
+| Status | `msg` |
+|---|---|
+| 400 | `Record could not be saved.` |
+| 404 | `Record not found.` |
+| 405 | `Method not allowed.` |
+| 415 | `Unsupported media type.` |
+| 500 | `The server ran into an unexpected exception.` |
+
+The service is a record keeper: it validates the shape of a move but does not enforce the rules of the
+game (turn order, occupied cells). `GameResult` ignores a repeated cell when working out the result.
+
+## Storage format
+
+`<records.path>/<game-uuid>.txt`, one move per line: `gameid,playerid,symbol,location,datesave`.
+Writes are synchronised, and a damaged line is skipped (and logged) rather than failing the whole game.
+
+## Postman
+
+Import `postman/TicTacToe.postman_collection.json` (and optionally
+`postman/TicTacToe.local.postman_environment.json`), then run the collection. It generates its own game and
+player ids, plays a game, reads it back and covers the validation, 404 and CORS cases, with test scripts on
+every request. Change the `baseUrl` variable if your context root differs.
+
+## Project layout
+
+```
+com.svi
+  config/      Main, AppConfig, ConfigProducer, ContextInitializer, CorsFilter
+  controller/  GameController, PlayerController, HealthController
+  service/     GameService, PlayerService, HealthService
+  repository/  MoveRepository, FlatFileMoveRepository
+  dto/         request/SaveMoveRequest, response/*
+  mapper/      MoveMapper
+  model/       Move
+  exception/   ApiException, InvalidRequestException, RecordNotFoundException, GlobalExceptionHandler
+  utils/       FlatFileUtil, GameResult, MoveValidator, Messages, Patterns
+```
