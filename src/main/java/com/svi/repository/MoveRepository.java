@@ -1,7 +1,6 @@
 package com.svi.repository;
 
 import com.svi.model.Move;
-import java.io.IOException;
 import java.util.List;
 
 public interface MoveRepository {
