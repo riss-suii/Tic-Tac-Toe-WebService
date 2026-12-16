@@ -1,5 +1,6 @@
 package com.svi.repository;
 
+import com.svi.constant.Messages;
 import com.svi.config.AppConfig;
 import com.svi.exception.ApiException;
 import com.svi.model.Move;
@@ -24,26 +25,42 @@ public class FlatFileMoveRepository implements MoveRepository {
 
     private Path recordsPath() { return config.getHistoryPath(); }
 
+    private Path gamesPath() { return recordsPath().resolve("games"); }
+
+    private Path playersPath() { return recordsPath().resolve("players"); }
+
     @Override
     public void save(Move move) {
-        Path file = FlatFileUtil.fileFor(recordsPath(), move.getGameId());
+        Path gameFile = FlatFileUtil.fileFor(gamesPath(), move.getGameId());
+        Path playerFile = FlatFileUtil.fileFor(playersPath(), move.getPlayerId());
         String line = String.join(",", move.getGameId(), move.getPlayerId(), move.getSymbol(),
                 Integer.toString(move.getLocation()), move.getDateSave());
         synchronized (FlatFileUtil.WRITE_LOCK) {
             try {
-                Files.createDirectories(recordsPath());
-                FlatFileUtil.appendLine(file, line);
+                Files.createDirectories(gamesPath());
+                Files.createDirectories(playersPath());
+                FlatFileUtil.appendLine(gameFile, line);
+                FlatFileUtil.appendLine(playerFile, line);
             } catch (IOException e) {
-                throw new ApiException(500, "Unable to save move", e);
+                throw new ApiException(500, Messages.UNABLE_TO_SAVE_MOVE, e);
             }
         }
     }
 
     @Override
     public List<String> findAllGameIds() {
-        if (!Files.isDirectory(recordsPath())) return Collections.emptyList();
+        return listIds(gamesPath());
+    }
+
+    @Override
+    public List<String> findAllPlayerIds() {
+        return listIds(playersPath());
+    }
+
+    private List<String> listIds(Path dir) {
+        if (!Files.isDirectory(dir)) return Collections.emptyList();
         List<String> ids = new ArrayList<>();
-        try (java.util.stream.Stream<Path> files = Files.list(recordsPath())) {
+        try (java.util.stream.Stream<Path> files = Files.list(dir)) {
             files.filter(Files::isRegularFile)
                     .filter(path -> path.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".txt"))
                     .forEach(path -> {
@@ -52,7 +69,7 @@ public class FlatFileMoveRepository implements MoveRepository {
                         if (FlatFileUtil.isUuid(id)) ids.add(id.toLowerCase(java.util.Locale.ROOT));
                     });
         } catch (IOException e) {
-            throw new ApiException(500, "Unable to read game records", e);
+            throw new ApiException(500, Messages.UNABLE_TO_READ_RECORDS, e);
         }
         Collections.sort(ids);
         return ids;
@@ -60,19 +77,14 @@ public class FlatFileMoveRepository implements MoveRepository {
 
     @Override
     public List<Move> findByGame(String gameId) {
-        Path file = FlatFileUtil.find(recordsPath(), gameId);
+        Path file = FlatFileUtil.find(gamesPath(), gameId);
         return file == null ? Collections.emptyList() : readMoves(file);
     }
 
     @Override
     public List<Move> findByPlayer(String playerId) {
-        List<Move> result = new ArrayList<>();
-        for (String gameId : findAllGameIds()) {
-            for (Move move : findByGame(gameId)) {
-                if (playerId.equals(move.getPlayerId())) result.add(move);
-            }
-        }
-        return result;
+        Path file = FlatFileUtil.find(playersPath(), playerId);
+        return file == null ? Collections.emptyList() : readMoves(file);
     }
 
     private List<Move> readMoves(Path file) {
@@ -95,7 +107,7 @@ public class FlatFileMoveRepository implements MoveRepository {
                 }
             }
         } catch (IOException e) {
-            throw new ApiException(500, "Unable to read game record", e);
+            throw new ApiException(500, Messages.UNABLE_TO_READ_GAME_RECORD, e);
         }
         return moves;
     }

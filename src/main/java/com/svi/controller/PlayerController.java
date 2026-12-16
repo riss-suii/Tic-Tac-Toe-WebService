@@ -1,11 +1,11 @@
 package com.svi.controller;
 
+import com.svi.constant.Messages;
 import com.svi.dto.response.GameIdDto;
 import com.svi.dto.response.GameListResponse;
 import com.svi.dto.response.MoveListResponse;
 import com.svi.mapper.MoveMapper;
 import com.svi.service.PlayerService;
-import com.svi.utils.Messages;
 import com.svi.utils.Patterns;
 
 import javax.inject.Inject;

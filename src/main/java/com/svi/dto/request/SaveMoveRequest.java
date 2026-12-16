@@ -1,5 +1,6 @@
 package com.svi.dto.request;
 
+import com.svi.constant.Messages;
 import com.svi.utils.Patterns;
 
 import javax.validation.constraints.Max;
@@ -9,25 +10,25 @@ import javax.validation.constraints.Pattern;
 
 public class SaveMoveRequest {
 
-    @NotNull(message = "gameid is required")
-    @Pattern(regexp = Patterns.UUID, message = "gameid must be a UUID")
+    @NotNull(message = Messages.GAME_ID_REQUIRED)
+    @Pattern(regexp = Patterns.UUID, message = Messages.GAME_ID_INVALID)
     private String gameid;
 
-    @NotNull(message = "playerid is required")
-    @Pattern(regexp = Patterns.UUID, message = "playerid must be a UUID")
+    @NotNull(message = Messages.PLAYER_ID_REQUIRED)
+    @Pattern(regexp = Patterns.UUID, message = Messages.PLAYER_ID_INVALID)
     private String playerid;
 
-    @NotNull(message = "symbol is required")
-    @Pattern(regexp = Patterns.SYMBOL, message = "symbol must be X or O")
+    @NotNull(message = Messages.SYMBOL_REQUIRED)
+    @Pattern(regexp = Patterns.SYMBOL, message = Messages.SYMBOL_INVALID)
     private String symbol;
 
-    @NotNull(message = "location is required")
-    @Min(value = 0, message = "location must be 0 to 8")
-    @Max(value = 8, message = "location must be 0 to 8")
+    @NotNull(message = Messages.LOCATION_REQUIRED)
+    @Min(value = 0, message = Messages.LOCATION_INVALID)
+    @Max(value = 8, message = Messages.LOCATION_INVALID)
     private Integer location;
 
-    @NotNull(message = "datesave is required")
-    @Pattern(regexp = Patterns.DATE_TIME, message = "datesave must be yyyy-MM-dd HH:mm:ss")
+    @NotNull(message = Messages.DATE_SAVE_REQUIRED)
+    @Pattern(regexp = Patterns.DATE_TIME, message = Messages.DATE_SAVE_INVALID)
     private String datesave;
 
     public SaveMoveRequest() {

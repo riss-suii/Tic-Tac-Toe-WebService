@@ -1,7 +1,7 @@
 package com.svi.exception;
 
+import com.svi.constant.Messages;
 import com.svi.dto.response.MessageResponse;
-import com.svi.utils.Messages;
 
 import javax.validation.ConstraintViolation;
 import javax.validation.ConstraintViolationException;
@@ -55,14 +55,14 @@ public class GlobalExceptionHandler implements ExceptionMapper<Throwable> {
         }
         if (t instanceof ConstraintViolationException) {
             logViolations((ConstraintViolationException) t);
-            return new Outcome(400, Messages.RECORD_NOT_SAVED);
+            return new Outcome(400, Messages.BAD_REQUEST);
         }
         if (t instanceof WebApplicationException) {
             int status = ((WebApplicationException) t).getResponse().getStatus();
             if (status >= 400 && status < 500) return new Outcome(status, msgFor(status));
         }
         if (hasJsonCause(t)) {
-            return new Outcome(400, Messages.RECORD_NOT_SAVED);
+            return new Outcome(400, Messages.BAD_REQUEST);
         }
         LOG.log(Level.SEVERE, "Unexpected exception", t);
         return new Outcome(500, Messages.SERVER_ERROR);
@@ -76,11 +76,11 @@ public class GlobalExceptionHandler implements ExceptionMapper<Throwable> {
     }
 
     private static String msgFor(int status) {
-        if (status == 404) return Messages.RECORD_NOT_FOUND;
+        if (status == 404) return Messages.NOT_FOUND;
         if (status == 405) return Messages.METHOD_NOT_ALLOWED;
         if (status == 406 || status == 415) return Messages.UNSUPPORTED_MEDIA_TYPE;
         if (status >= 500) return Messages.SERVER_ERROR;
-        return Messages.RECORD_NOT_SAVED;
+        return Messages.BAD_REQUEST;
     }
 
     private static boolean hasJsonCause(Throwable t) {

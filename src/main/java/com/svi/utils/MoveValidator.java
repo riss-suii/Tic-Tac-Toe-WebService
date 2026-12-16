@@ -1,5 +1,6 @@
 package com.svi.utils;
 
+import com.svi.constant.Messages;
 import com.svi.dto.request.SaveMoveRequest;
 import com.svi.exception.InvalidRequestException;
 import com.svi.model.Move;
@@ -19,35 +20,35 @@ public final class MoveValidator {
     }
 
     public static Move validate(SaveMoveRequest r) {
-        if (r == null) throw new InvalidRequestException("Body is missing");
+        if (r == null) throw new InvalidRequestException(Messages.BODY_MISSING);
 
         String gameid = uuid(r.getGameid(), "gameid");
         String playerid = uuid(r.getPlayerid(), "playerid");
 
         String symbol = text(r.getSymbol(), "symbol");
-        if (!"X".equals(symbol) && !"O".equals(symbol)) throw new InvalidRequestException("symbol must be X or O");
+        if (!"X".equals(symbol) && !"O".equals(symbol)) throw new InvalidRequestException(Messages.SYMBOL_INVALID);
 
         Integer location = r.getLocation();
-        if (location == null) throw new InvalidRequestException("location is missing");
-        if (location < 0 || location > 8) throw new InvalidRequestException("location must be 0 to 8");
+        if (location == null) throw new InvalidRequestException(Messages.LOCATION_MISSING);
+        if (location < 0 || location > 8) throw new InvalidRequestException(Messages.LOCATION_INVALID);
 
         String datesave = text(r.getDatesave(), "datesave");
         try {
             LocalDateTime.parse(datesave, DATE_FORMAT);
         } catch (DateTimeParseException e) {
-            throw new InvalidRequestException("datesave must be yyyy-MM-dd HH:mm:ss");
+            throw new InvalidRequestException(Messages.DATE_SAVE_INVALID);
         }
         return new Move(gameid, playerid, symbol, location, datesave);
     }
 
     private static String text(String value, String field) {
-        if (value == null) throw new InvalidRequestException(field + " is missing");
+        if (value == null) throw new InvalidRequestException(String.format(Messages.FIELD_MISSING, field));
         return value;
     }
 
     private static String uuid(String value, String field) {
         String s = text(value, field);
-        if (!FlatFileUtil.isUuid(s)) throw new InvalidRequestException(field + " must be a UUID");
+        if (!FlatFileUtil.isUuid(s)) throw new InvalidRequestException(String.format(Messages.FIELD_NOT_UUID, field));
         return s.toLowerCase(Locale.ROOT);
     }
 }

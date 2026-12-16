@@ -1,8 +1,8 @@
 package com.svi.controller;
 
+import com.svi.constant.Messages;
 import com.svi.dto.response.HealthResponse;
 import com.svi.service.HealthService;
-import com.svi.utils.Messages;
 
 import javax.inject.Inject;
 import javax.ws.rs.GET;
@@ -21,10 +21,10 @@ public class HealthController {
     @GET
     public Response health() {
         if (healthService.isUp()) {
-            return Response.ok(new HealthResponse("UP", Messages.SERVICE_RUNNING)).build();
+            return Response.ok(new HealthResponse(Messages.STATUS_UP, Messages.SERVICE_RUNNING)).build();
         }
         return Response.status(Response.Status.SERVICE_UNAVAILABLE)
-                .entity(new HealthResponse("DOWN", Messages.STORAGE_UNAVAILABLE))
+                .entity(new HealthResponse(Messages.STATUS_DOWN, Messages.STORAGE_UNAVAILABLE))
                 .build();
     }
 }

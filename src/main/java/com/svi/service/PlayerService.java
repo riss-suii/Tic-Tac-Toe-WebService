@@ -1,5 +1,6 @@
 package com.svi.service;
 
+import com.svi.constant.Messages;
 import com.svi.exception.RecordNotFoundException;
 import com.svi.model.Move;
 import com.svi.repository.MoveRepository;
@@ -20,7 +21,7 @@ public class PlayerService {
     public List<Move> getMoves(String playerId) {
         String id = GameService.requireUuid(playerId);
         List<Move> moves = repository.findByPlayer(id);
-        if (moves.isEmpty()) throw new RecordNotFoundException("Player " + id + " not found");
+        if (moves.isEmpty()) throw new RecordNotFoundException(String.format(Messages.PLAYER_NOT_FOUND, id));
         return moves;
     }
 

@@ -1,5 +1,6 @@
 package com.svi.service;
 
+import com.svi.constant.Messages;
 import com.svi.dto.request.SaveMoveRequest;
 import com.svi.exception.InvalidRequestException;
 import com.svi.exception.RecordNotFoundException;
@@ -33,7 +34,7 @@ public class GameService {
     public List<Move> getMoves(String gameId) {
         String id = requireUuid(gameId);
         List<Move> moves = repository.findByGame(id);
-        if (moves.isEmpty()) throw new RecordNotFoundException("Game " + id + " not found");
+        if (moves.isEmpty()) throw new RecordNotFoundException(String.format(Messages.GAME_NOT_FOUND, id));
         return moves;
     }
 
@@ -42,7 +43,7 @@ public class GameService {
     }
 
     static String requireUuid(String value) {
-        if (!FlatFileUtil.isUuid(value)) throw new InvalidRequestException("id must be a UUID");
+        if (!FlatFileUtil.isUuid(value)) throw new InvalidRequestException(Messages.ID_INVALID);
         return value.toLowerCase(Locale.ROOT);
     }
 }
