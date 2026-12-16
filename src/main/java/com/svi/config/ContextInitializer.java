@@ -1,4 +1,3 @@
-
 package com.svi.config;
 
 import javax.servlet.ServletContextEvent;
@@ -17,15 +16,10 @@ public class ContextInitializer implements ServletContextListener {
     private static final Logger LOG =
             Logger.getLogger(ContextInitializer.class.getName());
 
-    private AppConfig config;
-
     @Override
     public void contextInitialized(ServletContextEvent event) {
 
-        config = AppConfig.load(
-                key -> event.getServletContext().getInitParameter(key)
-        );
-
+        AppConfig config = AppConfig.load(event.getServletContext()::getInitParameter);
         Path records = config.getHistoryPath();
 
         try {
