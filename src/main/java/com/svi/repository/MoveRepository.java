@@ -8,5 +8,5 @@ public interface MoveRepository {
     List<String> findAllGameIds();
     List<String> findAllPlayerIds();
     List<Move> findByGame(String gameId);
-    List<Move> findByPlayer(String playerId);
+    List<String> findGameIdsByPlayer(String playerId);
 }
