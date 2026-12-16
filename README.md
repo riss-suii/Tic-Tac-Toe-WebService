@@ -34,6 +34,7 @@ Base path `/api/v1`. All bodies are JSON.
 | GET | `/games` | List the ids of all games |
 | GET | `/games/{gameId}/moves` | Moves of a game, in the order they were saved |
 | GET | `/games/{gameId}/result` | `X`, `O`, `DRAW` or `IN_PROGRESS` |
+| GET | `/players` | List the ids of all players |
 | GET | `/players/{playerId}/games` | Games a player took part in |
 | GET | `/players/{playerId}/moves` | Every move a player made |
 
@@ -71,7 +72,7 @@ game (turn order, occupied cells). `GameResult` ignores a repeated cell when wor
 
 ## Storage format
 
-`<records.path>/<game-uuid>.txt`, one move per line: `gameid,playerid,symbol,location,datesave`.
+`<records.path>/games/<game-uuid>.txt` and `<records.path>/players/<player-uuid>.txt`. Each saved move is written as one line to both files: `gameid,playerid,symbol,location,datesave`.
 Writes are synchronised, and a damaged line is skipped (and logged) rather than failing the whole game.
 
 ## Postman
