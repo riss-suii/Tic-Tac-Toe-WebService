@@ -1,18 +1,2346 @@
 {
   "info": {
+    "_postman_id": "6b1f2c9e-4a7d-4e3b-9c55-2d8f0a1e7b10",
     "name": "Tic Tac Toe Web Service",
+    "description": "REST API that records tic-tac-toe moves (JAX-RS on Payara).\n\nBase URL: `{{baseUrl}}` = `http://localhost:8080/tictactoeserver/api/v1`.\n\nNo environment needed. Run the whole collection in order: it creates fresh game and player ids, plays a game where X wins, reads it back, then checks validation, 404, 405, 415 and CORS behaviour. Every request has tests.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "item": [
+    {
+      "name": "00 - Setup",
+      "description": "Resets the ids so each collection run plays a brand-new game.",
+      "item": [
+        {
+          "name": "Reset game and player ids",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('gameId', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.collectionVariables.set('playerXId', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.collectionVariables.set('playerOId', pm.variables.replaceIn('{{$guid}}'));",
+                  "console.log('gameId', pm.collectionVariables.get('gameId'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Creates a new gameId, playerXId and playerOId for this run, then pings the service."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 - Health",
+      "item": [
+        {
+          "name": "Health check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"status is UP\", function () {",
+                  "    pm.expect(pm.response.json().status).to.eql(\"UP\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Tic Tac Toe web service is running.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Tic Tac Toe web service is running.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "200 with status UP, or 503 with status DOWN when the records folder is not writable."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Play a game (X wins top row)",
+      "description": "Saves five moves to one game: X 0, O 3, X 1, O 4, X 2. Run in order.",
+      "item": [
+        {
+          "name": "Move 1 - X at cell 0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "Saves X at cell 0. Cells are 0-8, left to right, top to bottom.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"{{playerXName}}\",\n  \"symbol\": \"X\",\n  \"location\": 0,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Move 2 - O at cell 3",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "Saves O at cell 3. Cells are 0-8, left to right, top to bottom.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerOId}}\",\n  \"playerName\": \"{{playerOName}}\",\n  \"symbol\": \"O\",\n  \"location\": 3,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Move 3 - X at cell 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "Saves X at cell 1. Cells are 0-8, left to right, top to bottom.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"{{playerXName}}\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Move 4 - O at cell 4",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "Saves O at cell 4. Cells are 0-8, left to right, top to bottom.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerOId}}\",\n  \"playerName\": \"{{playerOName}}\",\n  \"symbol\": \"O\",\n  \"location\": 4,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Move 5 - X at cell 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "Saves X at cell 2. Cells are 0-8, left to right, top to bottom.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"{{playerXName}}\",\n  \"symbol\": \"X\",\n  \"location\": 2,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Games",
+      "item": [
+        {
+          "name": "List all games",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Records found.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Records found.\");",
+                  "});",
+                  "var body = pm.response.json();",
+                  "pm.test(\"list is an array\", function () {",
+                  "    pm.expect(body.list).to.be.an(\"array\");",
+                  "});",
+                  "pm.test(\"list contains this run's game\", function () {",
+                  "    var ids = body.list.map(function (g) { return g.gameid; });",
+                  "    pm.expect(ids).to.include(pm.collectionVariables.get(\"gameId\").toLowerCase());",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Get moves of a game",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Records found.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Records found.\");",
+                  "});",
+                  "var list = pm.response.json().list;",
+                  "pm.test(\"5 moves returned\", function () {",
+                  "    pm.expect(list).to.have.lengthOf(5);",
+                  "});",
+                  "pm.test(\"moves are in saved order\", function () {",
+                  "    pm.expect(list.map(function (m) { return m.location; })).to.eql([0, 3, 1, 4, 2]);",
+                  "});",
+                  "pm.test(\"each move has the expected fields\", function () {",
+                  "    list.forEach(function (m) {",
+                  "        pm.expect(m).to.have.all.keys(\"gameid\", \"playerid\", \"playerName\", \"symbol\", \"location\", \"datesave\");",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/{{gameId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "{{gameId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Get result of a game",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Records found.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Records found.\");",
+                  "});",
+                  "var body = pm.response.json();",
+                  "pm.test(\"result is X\", function () {",
+                  "    pm.expect(body.result).to.eql(\"X\");",
+                  "});",
+                  "pm.test(\"gameid echoes the path\", function () {",
+                  "    pm.expect(body.gameid).to.eql(pm.collectionVariables.get(\"gameId\").toLowerCase());",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/{{gameId}}/result",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "{{gameId}}",
+                "result"
+              ]
+            },
+            "description": "result is X, O, DRAW or IN_PROGRESS."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Players",
+      "item": [
+        {
+          "name": "List all players",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Records found.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Records found.\");",
+                  "});",
+                  "var body = pm.response.json();",
+                  "pm.test(\"list is an array\", function () {",
+                  "    pm.expect(body.list).to.be.an(\"array\");",
+                  "});",
+                  "pm.test(\"list contains both players of this run\", function () {",
+                  "    var ids = body.list.map(function (p) { return p.playerid; });",
+                  "    pm.expect(ids).to.include(pm.collectionVariables.get(\"playerXId\").toLowerCase());",
+                  "    pm.expect(ids).to.include(pm.collectionVariables.get(\"playerOId\").toLowerCase());",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/players",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "players"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Get games of a player",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Records found.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Records found.\");",
+                  "});",
+                  "pm.test(\"player X took part in this game\", function () {",
+                  "    var ids = pm.response.json().list.map(function (g) { return g.gameid; });",
+                  "    pm.expect(ids).to.include(pm.collectionVariables.get(\"gameId\").toLowerCase());",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/players/{{playerXId}}/games",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerXId}}",
+                "games"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Get moves of a player",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Records found.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Records found.\");",
+                  "});",
+                  "var list = pm.response.json().list;",
+                  "pm.test(\"player X made 3 moves\", function () {",
+                  "    pm.expect(list).to.have.lengthOf(3);",
+                  "});",
+                  "pm.test(\"all moves are X\", function () {",
+                  "    list.forEach(function (m) { pm.expect(m.symbol).to.eql(\"X\"); });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/players/{{playerXId}}/moves",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerXId}}",
+                "moves"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Validation and errors",
+      "description": "Every request here is expected to fail. None of them saves a move.",
+      "item": [
+        {
+          "name": "Empty body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "No body at all -> 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Malformed JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "Broken JSON -> 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"gameid\": ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Missing gameid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "gameid is required.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"{{playerXName}}\",\n  \"symbol\": \"X\",\n  \"location\": 5,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "gameid not a UUID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "gameid must be a UUID.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"game-123\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"{{playerXName}}\",\n  \"symbol\": \"X\",\n  \"location\": 5,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Missing playerid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "playerid is required.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerName\": \"{{playerXName}}\",\n  \"symbol\": \"X\",\n  \"location\": 5,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "playerid not a UUID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "playerid must be a UUID.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"abc\",\n  \"playerName\": \"{{playerXName}}\",\n  \"symbol\": \"X\",\n  \"location\": 5,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Missing playerName",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "playerName is required.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"symbol\": \"X\",\n  \"location\": 5,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Blank playerName",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "playerName must contain a non-space character.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"   \",\n  \"symbol\": \"X\",\n  \"location\": 5,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Comma in playerName",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "Commas would break the record file.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"Doe, Jane\",\n  \"symbol\": \"X\",\n  \"location\": 5,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "playerName over 50 characters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "playerName is 1 to 50 characters.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\n  \"symbol\": \"X\",\n  \"location\": 5,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "gameid same as playerid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "gameid and playerid must be different.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{gameId}}\",\n  \"playerName\": \"{{playerXName}}\",\n  \"symbol\": \"X\",\n  \"location\": 5,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid symbol",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "symbol must be X or O.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"{{playerXName}}\",\n  \"symbol\": \"Z\",\n  \"location\": 5,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Lowercase symbol",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "symbol is case-sensitive: only X or O.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"{{playerXName}}\",\n  \"symbol\": \"x\",\n  \"location\": 5,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Location below 0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "location must be 0-8.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"{{playerXName}}\",\n  \"symbol\": \"X\",\n  \"location\": -1,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Location above 8",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "location must be 0-8.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"{{playerXName}}\",\n  \"symbol\": \"X\",\n  \"location\": 9,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Missing location",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "location is required.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"{{playerXName}}\",\n  \"symbol\": \"X\",\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Wrong date format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "datesave must be yyyy-MM-dd HH:mm:ss.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"{{playerXName}}\",\n  \"symbol\": \"X\",\n  \"location\": 5,\n  \"datesave\": \"16/12/2026 06:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Impossible date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "Right format but not a real date -> 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"{{playerXName}}\",\n  \"symbol\": \"X\",\n  \"location\": 5,\n  \"datesave\": \"2026-02-30 10:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Wrong Content-Type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 415\", function () {",
+                  "    pm.response.to.have.status(415);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Unsupported media type.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Unsupported media type.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "Body sent as text/plain -> 415.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"{{playerXName}}\",\n  \"symbol\": \"X\",\n  \"location\": 5,\n  \"datesave\": \"{{datesave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Game id in path not a UUID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/not-a-uuid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "not-a-uuid"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Game result - id not a UUID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/12345/result",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "12345",
+                "result"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Player id in path not a UUID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/players/not-a-uuid/moves",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "players",
+                "not-a-uuid",
+                "moves"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Unknown game",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record not found.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record not found.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/00000000-0000-4000-8000-000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "00000000-0000-4000-8000-000000000000"
+              ]
+            },
+            "description": "Valid UUID with no saved moves -> 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Unknown game result",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record not found.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record not found.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/00000000-0000-4000-8000-000000000000/result",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "00000000-0000-4000-8000-000000000000",
+                "result"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Unknown player games",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record not found.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record not found.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/players/00000000-0000-4000-8000-000000000000/games",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "players",
+                "00000000-0000-4000-8000-000000000000",
+                "games"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Unknown player moves",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Record not found.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record not found.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/players/00000000-0000-4000-8000-000000000000/moves",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "players",
+                "00000000-0000-4000-8000-000000000000",
+                "moves"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Unknown path",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"msg is \\\"Record not found.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Record not found.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/does-not-exist",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "does-not-exist"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Method not allowed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"msg is \\\"Method not allowed.\\\"\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.eql(\"Method not allowed.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - CORS",
+      "item": [
+        {
+          "name": "Preflight for save move",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Allow-Origin header present\", function () {",
+                  "    pm.response.to.have.header(\"Access-Control-Allow-Origin\");",
+                  "});",
+                  "pm.test(\"Allow-Methods includes POST\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Access-Control-Allow-Methods\")).to.include(\"POST\");",
+                  "});",
+                  "pm.test(\"Allow-Headers includes Content-Type\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Access-Control-Allow-Headers\")).to.include(\"Content-Type\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "POST"
+              },
+              {
+                "key": "Access-Control-Request-Headers",
+                "value": "Content-Type"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "description": "What a browser sends before POSTing JSON from another origin."
+          },
+          "response": []
+        },
+        {
+          "name": "CORS headers on a GET",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Allow-Origin header present\", function () {",
+                  "    var v = pm.response.headers.get(\"Access-Control-Allow-Origin\");",
+                  "    pm.expect(v === \"*\" || v === pm.collectionVariables.get(\"origin\")).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
   "event": [
     {
       "listen": "prerequest",
       "script": {
         "type": "text/javascript",
         "exec": [
-          "if (pm.info.requestName === \"Health\") {",
-          "    pm.collectionVariables.set(\"gameId\", pm.variables.replaceIn(\"{{$randomUUID}}\"));",
-          "    pm.collectionVariables.set(\"playerId\", pm.variables.replaceIn(\"{{$randomUUID}}\"));",
-          "}"
+          "// Generates fresh ids once per run and a timestamp before every request.",
+          "if (!pm.collectionVariables.get('gameId')) {",
+          "    pm.collectionVariables.set('gameId', pm.variables.replaceIn('{{$guid}}'));",
+          "}",
+          "if (!pm.collectionVariables.get('playerXId')) {",
+          "    pm.collectionVariables.set('playerXId', pm.variables.replaceIn('{{$guid}}'));",
+          "}",
+          "if (!pm.collectionVariables.get('playerOId')) {",
+          "    pm.collectionVariables.set('playerOId', pm.variables.replaceIn('{{$guid}}'));",
+          "}",
+          "// datesave must be yyyy-MM-dd HH:mm:ss",
+          "function pad(n) { return (n < 10 ? '0' : '') + n; }",
+          "var d = new Date();",
+          "var stamp = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' +",
+          "    pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());",
+          "pm.collectionVariables.set('datesave', stamp);"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Response time is under 2000 ms\", function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+          "});"
         ]
       }
     }
@@ -20,588 +2348,43 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080/tictactoeserver/api/v1"
+      "value": "http://localhost:8080/tictactoeserver/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "origin",
+      "value": "http://localhost:5500",
+      "type": "string"
     },
     {
       "key": "gameId",
-      "value": "11111111-1111-4111-8111-111111111111"
+      "value": "",
+      "type": "string"
     },
     {
-      "key": "playerId",
-      "value": "22222222-2222-4222-8222-222222222222"
-    }
-  ],
-  "item": [
-    {
-      "name": "Health",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/health",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "health"
-          ]
-        }
-      }
+      "key": "playerXId",
+      "value": "",
+      "type": "string"
     },
     {
-      "name": "Preflight for save move",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
-              "pm.test(\"CORS headers\", function () {",
-              "    pm.expect(pm.response.headers.get(\"Access-Control-Allow-Origin\")).to.be.oneOf([\"*\", \"http://localhost:3000\"]);",
-              "    pm.expect(pm.response.headers.get(\"Access-Control-Allow-Methods\")).to.include(\"POST\");",
-              "    pm.expect(pm.response.headers.get(\"Access-Control-Allow-Headers\")).to.include(\"Content-Type\");",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "OPTIONS",
-        "header": [
-          {
-            "key": "Origin",
-            "value": "http://localhost:3000"
-          },
-          {
-            "key": "Access-Control-Request-Method",
-            "value": "POST"
-          },
-          {
-            "key": "Access-Control-Request-Headers",
-            "value": "Content-Type"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/games/save",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "games",
-            "save"
-          ]
-        }
-      }
+      "key": "playerOId",
+      "value": "",
+      "type": "string"
     },
     {
-      "name": "Save move",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
-              "pm.test(\"Message\", function () { pm.expect(pm.response.json().msg).to.eql(\"Record saved.\"); });"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/games/save",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "games",
-            "save"
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerId}}\",\n  \"playerName\": \"Chariss\",\n  \"symbol\": \"X\",\n  \"location\": 4,\n  \"datesave\": \"2026-12-16 06:30:00\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      }
+      "key": "datesave",
+      "value": "",
+      "type": "string"
     },
     {
-      "name": "Get game",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
-              "pm.test(\"Saved move is returned\", function () {",
-              "    const moves = pm.response.json().list;",
-              "    pm.expect(moves).to.have.lengthOf(1);",
-              "    pm.expect(moves[0].playerName).to.eql(\"Chariss\");",
-              "    pm.expect(moves[0].location).to.eql(4);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/games/{{gameId}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "games",
-            "{{gameId}}"
-          ]
-        }
-      }
+      "key": "playerXName",
+      "value": "Chariss",
+      "type": "string"
     },
     {
-      "name": "Get player games",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
-              "pm.test(\"Game is listed\", function () {",
-              "    pm.expect(pm.response.json().list.map(g => g.gameid)).to.include(pm.collectionVariables.get(\"gameId\"));",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/players/{{playerId}}/games",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "players",
-            "{{playerId}}",
-            "games"
-          ]
-        }
-      }
-    },
-    {
-      "name": "Save - missing playerName",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
-              "pm.test(\"Message\", function () { pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\"); });"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/games/save",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "games",
-            "save"
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerId}}\",\n  \"symbol\": \"X\",\n  \"location\": 4,\n  \"datesave\": \"2026-12-16 06:30:00\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "Save - comma in playerName",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
-              "pm.test(\"Message\", function () { pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\"); });"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/games/save",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "games",
-            "save"
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerId}}\",\n  \"playerName\": \"a,b\",\n  \"symbol\": \"X\",\n  \"location\": 4,\n  \"datesave\": \"2026-12-16 06:30:00\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "Save - invalid UUID",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
-              "pm.test(\"Message\", function () { pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\"); });"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/games/save",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "games",
-            "save"
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"gameid\": \"abc\",\n  \"playerid\": \"{{playerId}}\",\n  \"playerName\": \"Chariss\",\n  \"symbol\": \"X\",\n  \"location\": 4,\n  \"datesave\": \"2026-12-16 06:30:00\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "Save - invalid symbol",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
-              "pm.test(\"Message\", function () { pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\"); });"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/games/save",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "games",
-            "save"
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerId}}\",\n  \"playerName\": \"Chariss\",\n  \"symbol\": \"Z\",\n  \"location\": 4,\n  \"datesave\": \"2026-12-16 06:30:00\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "Save - invalid location",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
-              "pm.test(\"Message\", function () { pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\"); });"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/games/save",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "games",
-            "save"
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerId}}\",\n  \"playerName\": \"Chariss\",\n  \"symbol\": \"X\",\n  \"location\": 9,\n  \"datesave\": \"2026-12-16 06:30:00\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "Save - impossible timestamp",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
-              "pm.test(\"Message\", function () { pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\"); });"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/games/save",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "games",
-            "save"
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerId}}\",\n  \"playerName\": \"Chariss\",\n  \"symbol\": \"X\",\n  \"location\": 4,\n  \"datesave\": \"2026-02-30 10:00:00\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "Save - malformed JSON",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
-              "pm.test(\"Message\", function () { pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\"); });"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/games/save",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "games",
-            "save"
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{ not json",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "Get game - invalid UUID",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
-              "pm.test(\"Message\", function () { pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\"); });"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/games/abc",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "games",
-            "abc"
-          ]
-        }
-      }
-    },
-    {
-      "name": "Get game - unknown",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status is 404\", function () { pm.response.to.have.status(404); });",
-              "pm.test(\"Message\", function () { pm.expect(pm.response.json().msg).to.eql(\"Record not found.\"); });"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/games/{{$randomUUID}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "games",
-            "{{$randomUUID}}"
-          ]
-        }
-      }
-    },
-    {
-      "name": "Get player games - unknown",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status is 404\", function () { pm.response.to.have.status(404); });",
-              "pm.test(\"Message\", function () { pm.expect(pm.response.json().msg).to.eql(\"Record not found.\"); });"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/players/{{$randomUUID}}/games",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "players",
-            "{{$randomUUID}}",
-            "games"
-          ]
-        }
-      }
+      "key": "playerOName",
+      "value": "Kyla",
+      "type": "string"
     }
   ]
 }
