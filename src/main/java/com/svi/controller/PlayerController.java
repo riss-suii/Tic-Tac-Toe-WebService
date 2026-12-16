@@ -4,6 +4,7 @@ import com.svi.constant.Messages;
 import com.svi.dto.response.GameIdDto;
 import com.svi.dto.response.GameListResponse;
 import com.svi.dto.response.MoveListResponse;
+import com.svi.dto.response.PlayerListResponse;
 import com.svi.mapper.MoveMapper;
 import com.svi.service.PlayerService;
 import com.svi.utils.Patterns;
@@ -25,19 +26,24 @@ public class PlayerController {
     private PlayerService playerService;
 
     @GET
+    public PlayerListResponse listPlayers() {
+        return new PlayerListResponse(MoveMapper.toPlayerIdDtos(playerService.listPlayerIds()), Messages.FOUND);
+    }
+
+    @GET
     @Path("/{playerId}/games")
     public GameListResponse getGames(
             @PathParam("playerId")
-            @Pattern(regexp = Patterns.UUID, message = "playerId must be a UUID") String playerId) {
+            @Pattern(regexp = Patterns.UUID, message = Messages.PATH_PLAYER_ID_INVALID) String playerId) {
         List<GameIdDto> games = MoveMapper.toGameIdDtos(playerService.getGameIds(playerId));
-        return new GameListResponse(games, Messages.RECORDS_FOUND);
+        return new GameListResponse(games, Messages.FOUND);
     }
 
     @GET
     @Path("/{playerId}/moves")
     public MoveListResponse getMoves(
             @PathParam("playerId")
-            @Pattern(regexp = Patterns.UUID, message = "playerId must be a UUID") String playerId) {
-        return new MoveListResponse(MoveMapper.toMoveDtos(playerService.getMoves(playerId)), Messages.RECORDS_FOUND);
+            @Pattern(regexp = Patterns.UUID, message = Messages.PATH_PLAYER_ID_INVALID) String playerId) {
+        return new MoveListResponse(MoveMapper.toMoveDtos(playerService.getMoves(playerId)), Messages.FOUND);
     }
 }

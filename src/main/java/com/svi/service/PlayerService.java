@@ -18,6 +18,10 @@ public class PlayerService {
     @Inject
     private MoveRepository repository;
 
+    public List<String> listPlayerIds() {
+        return repository.findAllPlayerIds();
+    }
+
     public List<Move> getMoves(String playerId) {
         String id = GameService.requireUuid(playerId);
         List<Move> moves = repository.findByPlayer(id);
