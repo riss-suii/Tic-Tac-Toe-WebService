@@ -1,5 +1,6 @@
 package com.svi.controller;
 
+import javax.enterprise.context.RequestScoped;
 import com.svi.constant.Messages;
 import com.svi.dto.response.GameIdDto;
 import com.svi.dto.response.GameListResponse;
@@ -18,12 +19,21 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import java.util.List;
 
+@RequestScoped
 @Path("/players")
 @Produces(MediaType.APPLICATION_JSON)
 public class PlayerController {
 
+    private final PlayerService playerService;
+
     @Inject
-    private PlayerService playerService;
+    public PlayerController(PlayerService playerService) {
+        this.playerService = playerService;
+    }
+
+    protected PlayerController() {
+        this.playerService = null;
+    }
 
     @GET
     public PlayerListResponse listPlayers() {
@@ -31,18 +41,18 @@ public class PlayerController {
     }
 
     @GET
-    @Path("/{playerId}/games")
+    @Path("/{playerid}/games")
     public GameListResponse getGames(
-            @PathParam("playerId")
+            @PathParam("playerid")
             @Pattern(regexp = Patterns.UUID, message = Messages.PATH_PLAYER_ID_INVALID) String playerId) {
         List<GameIdDto> games = MoveMapper.toGameIdDtos(playerService.getGameIds(playerId));
         return new GameListResponse(games, Messages.FOUND);
     }
 
     @GET
-    @Path("/{playerId}/moves")
+    @Path("/{playerid}/moves")
     public MoveListResponse getMoves(
-            @PathParam("playerId")
+            @PathParam("playerid")
             @Pattern(regexp = Patterns.UUID, message = Messages.PATH_PLAYER_ID_INVALID) String playerId) {
         return new MoveListResponse(MoveMapper.toMoveDtos(playerService.getMoves(playerId)), Messages.FOUND);
     }

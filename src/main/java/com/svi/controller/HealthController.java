@@ -1,5 +1,6 @@
 package com.svi.controller;
 
+import javax.enterprise.context.RequestScoped;
 import com.svi.constant.Messages;
 import com.svi.dto.response.HealthResponse;
 import com.svi.service.HealthService;
@@ -11,12 +12,22 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
+@RequestScoped
 @Path("/health")
 @Produces(MediaType.APPLICATION_JSON)
 public class HealthController {
 
+    private final HealthService healthService;
+
     @Inject
-    private HealthService healthService;
+    public HealthController(HealthService healthService) {
+        this.healthService = healthService;
+    }
+
+    /** Required by CDI to create the client proxy. */
+    protected HealthController() {
+        this.healthService = null;
+    }
 
     @GET
     public Response health() {

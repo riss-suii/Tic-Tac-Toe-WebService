@@ -18,8 +18,17 @@ import java.util.Locale;
 @ApplicationScoped
 public class GameService {
 
+    private final MoveRepository repository;
+
     @Inject
-    private MoveRepository repository;
+    public GameService(MoveRepository repository) {
+        this.repository = repository;
+    }
+
+    /** Required by CDI to create the client proxy. */
+    protected GameService() {
+        this.repository = null;
+    }
 
     public Move saveMove(SaveMoveRequest request) {
         Move move = MoveValidator.validate(request);

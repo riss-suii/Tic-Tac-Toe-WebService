@@ -7,8 +7,17 @@ import javax.inject.Inject;
 
 @ApplicationScoped
 public class HealthService {
+    private final AppConfig config;
+
     @Inject
-    private AppConfig config;
+    public HealthService(AppConfig config) {
+        this.config = config;
+    }
+
+    /** Required by CDI to create the client proxy. */
+    protected HealthService() {
+        this.config = null;
+    }
 
     public boolean isUp() {
         return FlatFileUtil.isWritable(config.getHistoryPath());

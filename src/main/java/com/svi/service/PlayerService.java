@@ -8,32 +8,42 @@ import com.svi.repository.MoveRepository;
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 
 @ApplicationScoped
 public class PlayerService {
 
+    private final MoveRepository repository;
+
     @Inject
-    private MoveRepository repository;
+    public PlayerService(MoveRepository repository) {
+        this.repository = repository;
+    }
+
+    /** Required by CDI to create the client proxy. */
+    protected PlayerService() {
+        this.repository = null;
+    }
 
     public List<String> listPlayerIds() {
         return repository.findAllPlayerIds();
     }
 
-    public List<Move> getMoves(String playerId) {
+    public List<String> getGameIds(String playerId) {
         String id = GameService.requireUuid(playerId);
-        List<Move> moves = repository.findByPlayer(id);
-        if (moves.isEmpty()) throw new RecordNotFoundException(String.format(Messages.PLAYER_NOT_FOUND, id));
-        return moves;
+        List<String> gameIds = repository.findGameIdsByPlayer(id);
+        if (gameIds.isEmpty()) throw new RecordNotFoundException(String.format(Messages.PLAYER_NOT_FOUND, id));
+        return gameIds;
     }
 
-    public List<String> getGameIds(String playerId) {
-        Set<String> ids = new LinkedHashSet<String>();
-        for (Move move : getMoves(playerId)) {
-            ids.add(move.getGameId());
+    public List<Move> getMoves(String playerId) {
+        String id = GameService.requireUuid(playerId);
+        List<Move> moves = new ArrayList<>();
+        for (String gameId : getGameIds(id)) {
+            for (Move move : repository.findByGame(gameId)) {
+                if (move.getPlayerId().equals(id)) moves.add(move);
+            }
         }
-        return new ArrayList<String>(ids);
+        return moves;
     }
 }
