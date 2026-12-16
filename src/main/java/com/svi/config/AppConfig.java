@@ -1,5 +1,6 @@
 package com.svi.config;
 
+import com.svi.constant.Messages;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
@@ -31,7 +32,7 @@ public final class AppConfig {
 
         String history = resolve(HISTORY_PATH_KEY, contextParams, defaults);
         if (history == null || history.trim().isEmpty()) {
-            throw new IllegalStateException(HISTORY_PATH_KEY + " is not configured");
+            throw new IllegalStateException(String.format(Messages.PROPERTY_NOT_CONFIGURED, HISTORY_PATH_KEY));
         }
 
         Set<String> origins = new LinkedHashSet<>();
@@ -80,7 +81,7 @@ public final class AppConfig {
                 properties.load(in);
             }
         } catch (IOException e) {
-            throw new IllegalStateException("Cannot read " + RESOURCE, e);
+            throw new IllegalStateException(String.format(Messages.CANNOT_READ_RESOURCE, RESOURCE), e);
         }
         return properties;
     }
