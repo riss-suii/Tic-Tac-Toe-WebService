@@ -17,6 +17,7 @@ public final class MoveMapper {
         return new MoveDto(
                 move.getGameId(),
                 move.getPlayerId(),
+                move.getPlayerName(),
                 move.getSymbol(),
                 move.getLocation(),
                 move.getDateSave());

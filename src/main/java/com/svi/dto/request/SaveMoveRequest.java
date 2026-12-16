@@ -18,6 +18,10 @@ public class SaveMoveRequest {
     @Pattern(regexp = Patterns.UUID, message = Messages.PLAYER_ID_INVALID)
     private String playerid;
 
+    @NotNull(message = Messages.PLAYER_NAME_REQUIRED)
+    @Pattern(regexp = Patterns.PLAYER_NAME, message = Messages.PLAYER_NAME_INVALID)
+    private String playerName;
+
     @NotNull(message = Messages.SYMBOL_REQUIRED)
     @Pattern(regexp = Patterns.SYMBOL, message = Messages.SYMBOL_INVALID)
     private String symbol;
@@ -48,6 +52,14 @@ public class SaveMoveRequest {
 
     public void setPlayerid(String playerid) {
         this.playerid = playerid;
+    }
+
+    public String getPlayerName() {
+        return playerName;
+    }
+
+    public void setPlayerName(String playerName) {
+        this.playerName = playerName;
     }
 
     public String getSymbol() {

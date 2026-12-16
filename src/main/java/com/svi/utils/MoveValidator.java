@@ -25,6 +25,13 @@ public final class MoveValidator {
         String gameid = uuid(r.getGameid(), "gameid");
         String playerid = uuid(r.getPlayerid(), "playerid");
 
+        if (gameid.equals(playerid)) throw new InvalidRequestException(Messages.SAME_IDS);
+
+        String playerName = text(r.getPlayerName(), "playerName");
+        if (!playerName.matches(Patterns.PLAYER_NAME)) {
+            throw new InvalidRequestException(Messages.PLAYER_NAME_INVALID);
+        }
+
         String symbol = text(r.getSymbol(), "symbol");
         if (!"X".equals(symbol) && !"O".equals(symbol)) throw new InvalidRequestException(Messages.SYMBOL_INVALID);
 
@@ -38,7 +45,7 @@ public final class MoveValidator {
         } catch (DateTimeParseException e) {
             throw new InvalidRequestException(Messages.DATE_SAVE_INVALID);
         }
-        return new Move(gameid, playerid, symbol, location, datesave);
+        return new Move(gameid, playerid, playerName.trim(), symbol, location, datesave);
     }
 
     private static String text(String value, String field) {
