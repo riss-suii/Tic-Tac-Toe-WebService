@@ -33,7 +33,7 @@
             <version>${jakartaee-api.version}</version>
             <scope>provided</scope>
         </dependency>
-<dependency>
+        <dependency>
             <groupId>fish.payara.extras</groupId>
             <artifactId>payara-micro</artifactId>
             <version>${payara.version}</version>
@@ -53,8 +53,11 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
                 <version>${war-plugin.version}</version>
+                <configuration>
+                    <failOnMissingWebXml>false</failOnMissingWebXml>
+                </configuration>
             </plugin>
-<plugin>
+            <plugin>
                 <groupId>fish.payara.maven.plugins</groupId>
                 <artifactId>payara-micro-maven-plugin</artifactId>
                 <version>${payara-micro-plugin.version}</version>
@@ -72,9 +75,6 @@
                         <version>${payara.version}</version>
                     </artifactItem>
                     <deployWar>true</deployWar>
-                    <!-- Same context root as WEB-INF/glassfish-web.xml, so the API is
-                         at /tictactoeserver/api/v1 under both Payara Micro and a
-                         standalone Payara deploy (the frontend is built for this). -->
                     <contextRoot>/tictactoeserver</contextRoot>
                 </configuration>
             </plugin>
