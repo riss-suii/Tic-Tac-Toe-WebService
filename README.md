@@ -3,21 +3,9 @@
 A Jakarta EE (JAX-RS) REST service that records tic-tac-toe moves. Every game is stored as one
 text file, so no database is needed.
 
-This WAR is also connected to the Super Mario Tic-Tac-Toe frontend
-(`Tic-Tac-Toe-with-history`): the game's `index.html`, `css/`, `js/` and `assets/` are copied
-into `src/main/webapp`, so one deploy serves the game, this history API and the live
-multiplayer board (`com.svi.servlet.MultiplayerServlet`). The frontend detects that it is
-being served from this WAR (path under `/tictactoeserver/`) and then uses same-origin
-`/tictactoeserver/api/v1` (history) and `/tictactoeserver/multiplayer` (2-player), on
-whatever host/port the page was opened from. Served separately (any static server), it
-uses `http://<page host>:8080/tictactoeserver/api/v1` for history and
-`http://<page host>:8080/tictactoeserver/multiplayer` for 2-player, so this WAR only has
-to be deployed on 8080. (The old course servlet remains usable by setting `SERVER_URL`
-in the frontend's `js/utils/config.js`.)
-
-After editing the frontend folder, refresh the copies here with
-`powershell -ExecutionPolicy Bypass -File .\sync-frontend.ps1` (or `-Frontend <path>`),
-then rebuild.
+The WAR also contains a live two-player board (`com.svi.servlet.MultiplayerServlet`, see below).
+The game's frontend is a separate project; it calls this service at
+`http://<host>:8080/tictactoeserver/api/v1`.
 
 ## Run
 
@@ -26,10 +14,6 @@ Java 8+ is required, with `JAVA_HOME` set to the JDK. The Maven Wrapper is inclu
 ```
 ./mvnw clean package payara-micro:start
 ```
-
-Open the game at `http://localhost:8080/tictactoeserver/index.html` (name the page
-explicitly: the game's assets are relative paths). On the same Wi-Fi, another device can
-open `http://<this PC's IP>:8080/tictactoeserver/index.html` for a 2-player game.
 
 The context root is `/tictactoeserver` in both deployment modes —
 `src/main/webapp/WEB-INF/glassfish-web.xml` for a standalone Payara deploy, and the
@@ -53,12 +37,8 @@ Base path `/api/v1`. All bodies are JSON.
 |---|---|---|
 | GET | `/health` | `200` with `status: UP`, or `503` with `status: DOWN` if the records folder is not writable |
 | POST | `/games/save` | Save a move. `200` on success |
-| GET | `/games` | List the ids of all games |
-| GET | `/games/{gameid}` | Moves of a game, in the order they were saved |
-| GET | `/games/{gameid}/result` | `X`, `O`, `DRAW` or `IN_PROGRESS` |
-| GET | `/players` | List the ids of all players |
-| GET | `/players/{playerid}/games` | Games a player took part in |
-| GET | `/players/{playerid}/moves` | Every move a player made |
+| GET | `/games/{gameid}` | Moves of a game, oldest first |
+| GET | `/players/{playerid}/games` | Games a player took part in, oldest first |
 
 ### Live multiplayer (`MultiplayerServlet`)
 
@@ -121,7 +101,7 @@ Writes are synchronised, and a damaged line is skipped (and logged).
 ## Postman
 
 Import `postman/TicTacToe.postman_collection.json` (Collection v2.1) and run it. It generates its own game and
-player ids, saves a move, reads it back and covers the validation, 404 and CORS preflight cases. Change the
+player ids, saves moves, reads them back and covers the validation, 404 and CORS cases. Change the
 `baseUrl` collection variable if your context root differs.
 
 ## Project layout
@@ -133,12 +113,13 @@ com.svi
   constant/    Messages
   controller/  GameController, PlayerController, HealthController
   servlet/     MultiplayerServlet (live 2-player board, /multiplayer/*)
-  service/     service interfaces (implementations in service/impl)
+  service/     GameService, PlayerService, HealthService (interfaces)
+  service/impl GameServiceImpl, PlayerServiceImpl, HealthServiceImpl, MoveOrdering
   repository/  MoveRepository, FlatFileMoveRepository
   dto/         request/SaveMoveRequest, response/*
   mapper/      MoveMapper
   model/       Move
   exception/   ApiException, InvalidRequestException, RecordNotFoundException,
                GlobalExceptionHandler, ConstraintViolationMapper
-  utils/       FlatFileUtil, GameResult, MoveValidator, Patterns
+  utils/       FlatFileUtil, MoveValidator, Patterns
 ```
