@@ -1,7 +1,6 @@
 package com.svi.dto.response;
 
 public class HealthResponse extends MessageResponse {
-
     private String status;
 
     public HealthResponse() {

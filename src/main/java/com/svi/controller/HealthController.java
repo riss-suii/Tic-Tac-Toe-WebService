@@ -15,7 +15,6 @@ import javax.ws.rs.core.Response;
 @RequestScoped
 @Path("/health")
 public class HealthController {
-
     private final HealthService healthService;
 
     @Inject
@@ -23,7 +22,6 @@ public class HealthController {
         this.healthService = healthService;
     }
 
-    /** Required by CDI to create the client proxy. */
     protected HealthController() {
         this.healthService = null;
     }

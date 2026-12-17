@@ -11,12 +11,10 @@ import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.Provider;
 
-/** Answers CORS preflight requests and adds the CORS headers to every response. */
 @Provider
 @PreMatching
 @ApplicationScoped
 public class CorsFilter implements ContainerRequestFilter, ContainerResponseFilter {
-
     private final AppConfig config;
 
     @Inject
@@ -24,7 +22,6 @@ public class CorsFilter implements ContainerRequestFilter, ContainerResponseFilt
         this.config = config;
     }
 
-    /** Required by CDI to create the client proxy. */
     protected CorsFilter() {
         this.config = null;
     }

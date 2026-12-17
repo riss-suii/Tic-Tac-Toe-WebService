@@ -12,7 +12,6 @@ import java.util.Set;
 import java.util.function.Function;
 
 public final class AppConfig {
-
     public static final String HISTORY_PATH_KEY = "records.path";
     public static final String CORS_ORIGINS_KEY = "cors.allowed.origin";
 

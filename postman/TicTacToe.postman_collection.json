@@ -406,57 +406,6 @@
       "name": "03 - Games",
       "item": [
         {
-          "name": "List all games",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 200\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "pm.test(\"Response is JSON\", function () {",
-                  "    pm.response.to.have.header(\"Content-Type\");",
-                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
-                  "});",
-                  "pm.test(\"msg is \\\"Records found.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Records found.\");",
-                  "});",
-                  "var body = pm.response.json();",
-                  "pm.test(\"list is an array\", function () {",
-                  "    pm.expect(body.list).to.be.an(\"array\");",
-                  "});",
-                  "pm.test(\"list contains this run's game\", function () {",
-                  "    var ids = body.list.map(function (g) { return g.gameid; });",
-                  "    pm.expect(ids).to.include(pm.collectionVariables.get(\"gameId\").toLowerCase());",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/games",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "games"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
           "name": "Get moves of a game",
           "event": [
             {
@@ -511,116 +460,12 @@
             "description": ""
           },
           "response": []
-        },
-        {
-          "name": "Get result of a game",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 200\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "pm.test(\"Response is JSON\", function () {",
-                  "    pm.response.to.have.header(\"Content-Type\");",
-                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
-                  "});",
-                  "pm.test(\"msg is \\\"Records found.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Records found.\");",
-                  "});",
-                  "var body = pm.response.json();",
-                  "pm.test(\"result is X\", function () {",
-                  "    pm.expect(body.result).to.eql(\"X\");",
-                  "});",
-                  "pm.test(\"gameid echoes the path\", function () {",
-                  "    pm.expect(body.gameid).to.eql(pm.collectionVariables.get(\"gameId\").toLowerCase());",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/games/{{gameId}}/result",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "games",
-                "{{gameId}}",
-                "result"
-              ]
-            },
-            "description": "result is X, O, DRAW or IN_PROGRESS."
-          },
-          "response": []
         }
       ]
     },
     {
       "name": "04 - Players",
       "item": [
-        {
-          "name": "List all players",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 200\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "pm.test(\"Response is JSON\", function () {",
-                  "    pm.response.to.have.header(\"Content-Type\");",
-                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
-                  "});",
-                  "pm.test(\"msg is \\\"Records found.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Records found.\");",
-                  "});",
-                  "var body = pm.response.json();",
-                  "pm.test(\"list is an array\", function () {",
-                  "    pm.expect(body.list).to.be.an(\"array\");",
-                  "});",
-                  "pm.test(\"list contains both players of this run\", function () {",
-                  "    var ids = body.list.map(function (p) { return p.playerid; });",
-                  "    pm.expect(ids).to.include(pm.collectionVariables.get(\"playerXId\").toLowerCase());",
-                  "    pm.expect(ids).to.include(pm.collectionVariables.get(\"playerOId\").toLowerCase());",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/players",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "players"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
         {
           "name": "Get games of a player",
           "event": [
@@ -664,58 +509,6 @@
                 "players",
                 "{{playerXId}}",
                 "games"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Get moves of a player",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 200\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "pm.test(\"Response is JSON\", function () {",
-                  "    pm.response.to.have.header(\"Content-Type\");",
-                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
-                  "});",
-                  "pm.test(\"msg is \\\"Records found.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Records found.\");",
-                  "});",
-                  "var list = pm.response.json().list;",
-                  "pm.test(\"player X made 3 moves\", function () {",
-                  "    pm.expect(list).to.have.lengthOf(3);",
-                  "});",
-                  "pm.test(\"all moves are X\", function () {",
-                  "    list.forEach(function (m) { pm.expect(m.symbol).to.eql(\"X\"); });",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/players/{{playerXId}}/moves",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "players",
-                "{{playerXId}}",
-                "moves"
               ]
             },
             "description": ""
@@ -1852,96 +1645,6 @@
           "response": []
         },
         {
-          "name": "Game result - id not a UUID",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 400\", function () {",
-                  "    pm.response.to.have.status(400);",
-                  "});",
-                  "pm.test(\"Response is JSON\", function () {",
-                  "    pm.response.to.have.header(\"Content-Type\");",
-                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
-                  "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/games/12345/result",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "games",
-                "12345",
-                "result"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Player id in path not a UUID",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 400\", function () {",
-                  "    pm.response.to.have.status(400);",
-                  "});",
-                  "pm.test(\"Response is JSON\", function () {",
-                  "    pm.response.to.have.header(\"Content-Type\");",
-                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
-                  "});",
-                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\");",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/players/not-a-uuid/moves",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "players",
-                "not-a-uuid",
-                "moves"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
           "name": "Unknown game",
           "event": [
             {
@@ -1986,51 +1689,6 @@
           "response": []
         },
         {
-          "name": "Unknown game result",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 404\", function () {",
-                  "    pm.response.to.have.status(404);",
-                  "});",
-                  "pm.test(\"Response is JSON\", function () {",
-                  "    pm.response.to.have.header(\"Content-Type\");",
-                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
-                  "});",
-                  "pm.test(\"msg is \\\"Record not found.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record not found.\");",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/games/00000000-0000-4000-8000-000000000000/result",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "games",
-                "00000000-0000-4000-8000-000000000000",
-                "result"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
           "name": "Unknown player games",
           "event": [
             {
@@ -2069,51 +1727,6 @@
                 "players",
                 "00000000-0000-4000-8000-000000000000",
                 "games"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Unknown player moves",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 404\", function () {",
-                  "    pm.response.to.have.status(404);",
-                  "});",
-                  "pm.test(\"Response is JSON\", function () {",
-                  "    pm.response.to.have.header(\"Content-Type\");",
-                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
-                  "});",
-                  "pm.test(\"msg is \\\"Record not found.\\\"\", function () {",
-                  "    pm.expect(pm.response.json().msg).to.eql(\"Record not found.\");",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/players/00000000-0000-4000-8000-000000000000/moves",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "players",
-                "00000000-0000-4000-8000-000000000000",
-                "moves"
               ]
             },
             "description": ""
@@ -2190,12 +1803,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/games",
+              "raw": "{{baseUrl}}/games/save",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "games"
+                "games",
+                "save"
               ]
             },
             "description": ""
@@ -2293,12 +1907,12 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/games",
+              "raw": "{{baseUrl}}/health",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "games"
+                "health"
               ]
             },
             "description": ""

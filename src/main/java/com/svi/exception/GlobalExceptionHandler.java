@@ -15,7 +15,6 @@ import java.util.logging.Logger;
 
 @Provider
 public class GlobalExceptionHandler implements ExceptionMapper<Throwable> {
-
     private static final Logger LOG = Logger.getLogger(GlobalExceptionHandler.class.getName());
 
     public static final class Outcome {

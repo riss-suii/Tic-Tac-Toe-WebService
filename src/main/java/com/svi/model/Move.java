@@ -1,7 +1,6 @@
 package com.svi.model;
 
 public class Move {
-
     private String gameId;
     private String playerId;
     private String playerName;

@@ -12,7 +12,6 @@ import java.time.format.ResolverStyle;
 import java.util.Locale;
 
 public final class MoveValidator {
-
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss").withResolverStyle(ResolverStyle.STRICT);
 

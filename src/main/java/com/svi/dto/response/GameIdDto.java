@@ -1,7 +1,6 @@
 package com.svi.dto.response;
 
 public class GameIdDto {
-
     private String gameid;
 
     public GameIdDto() {

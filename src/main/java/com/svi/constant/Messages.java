@@ -1,7 +1,6 @@
 package com.svi.constant;
 
 public final class Messages {
-
     private Messages() {
     }
 

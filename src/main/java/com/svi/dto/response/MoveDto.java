@@ -1,7 +1,6 @@
 package com.svi.dto.response;
 
 public class MoveDto {
-
     private String gameid;
     private String playerid;
     private String playerName;

@@ -9,7 +9,6 @@ import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 
 public class SaveMoveRequest {
-
     @NotNull(message = Messages.GAME_ID_REQUIRED)
     @Pattern(regexp = Patterns.UUID, message = Messages.GAME_ID_INVALID)
     private String gameid;

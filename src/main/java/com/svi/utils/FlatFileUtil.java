@@ -11,7 +11,6 @@ import java.util.Locale;
 import java.util.UUID;
 
 public final class FlatFileUtil {
-
     public static final Object WRITE_LOCK = new Object();
 
     private FlatFileUtil() {

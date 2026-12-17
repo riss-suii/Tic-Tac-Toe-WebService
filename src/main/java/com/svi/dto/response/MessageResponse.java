@@ -1,7 +1,6 @@
 package com.svi.dto.response;
 
 public class MessageResponse {
-
     private String msg;
 
     public MessageResponse() {

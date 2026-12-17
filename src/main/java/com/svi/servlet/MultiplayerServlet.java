@@ -11,34 +11,16 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Live multiplayer board shared by the two players' browsers (2 PLAYER mode).
- *
- * This is the in-memory counterpart of the GET endpoints the frontend's
- * ServerApi calls (createGame, check, board, move, roll, reset). Games live only in
- * memory for as long as the WAR runs, exactly like the course servlet this
- * replaces when the frontend is served from this WAR; finished games kept for
- * history are the REST service's job (POST /api/v1/games/save), not this one's.
- *
- * Replies are plain text, apart from the bracketed markers the frontend checks
- * for: "[GAME ALREADY STARTED]", "[GAME NOT YET STARTED]" and "[TAKEN]".
- */
 @WebServlet("/multiplayer/*")
 public class MultiplayerServlet extends HttpServlet {
-
     private static final long serialVersionUID = 1L;
 
     private static final String NOT_STARTED = "[GAME NOT YET STARTED]";
     private static final String ALREADY_STARTED = "[GAME ALREADY STARTED]";
     private static final String TAKEN = "[TAKEN]";
 
-    /**
-     * How long after the second ROLL press both animations wait before starting,
-     * so the first player's polling loop can learn the start time in time.
-     */
     private static final long ROLL_GRACE_MS = 1200;
 
-    /** One shared game: empty cells are null, {@code players} seats are taken (1 or 2). */
     private static final class Game {
         private final String[] board = new String[9];
         private int players;
@@ -97,7 +79,6 @@ public class MultiplayerServlet extends HttpServlet {
         }
     }
 
-    /** First caller creates the game and gets X, the second gets O, later callers are refused. */
     private String createGame(String key) {
         Game game = games.get(key);
         if (game == null) {
@@ -118,7 +99,6 @@ public class MultiplayerServlet extends HttpServlet {
         return game != null && game.players >= 2;
     }
 
-    /** The board as "X::O::::::": each tile followed by ":", row by row. */
     private String board(String key) {
         Game game = games.get(key);
         if (game == null || game.players < 2) return NOT_STARTED;
@@ -145,13 +125,6 @@ public class MultiplayerServlet extends HttpServlet {
         return "OK";
     }
 
-    /**
-     * Dice-roll synchronization. A caller announces "my player pressed ROLL" by
-     * tile and polls until both have pressed; from then on every reply is
-     * "GO:&lt;ms remaining&gt;" (computed here, so the players' clocks need not agree),
-     * letting both animations start together. A rematch resets the game, which
-     * clears these flags for the next round.
-     */
     private String roll(HttpServletRequest req, String key) throws ServletException {
         Game game = games.get(key);
         if (game == null || game.players < 2) return NOT_STARTED;

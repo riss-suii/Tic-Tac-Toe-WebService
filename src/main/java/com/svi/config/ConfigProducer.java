@@ -7,7 +7,6 @@ import javax.servlet.ServletContext;
 
 @ApplicationScoped
 public class ConfigProducer {
-
     @Produces
     @Singleton
     public AppConfig appConfig(ServletContext servletContext) {

@@ -3,7 +3,6 @@ package com.svi.dto.response;
 import java.util.List;
 
 public class MoveListResponse extends MessageResponse {
-
     private List<MoveDto> list;
 
     public MoveListResponse() {

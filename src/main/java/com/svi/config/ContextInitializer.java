@@ -12,13 +12,11 @@ import java.util.logging.Logger;
 
 @WebListener
 public class ContextInitializer implements ServletContextListener {
-
     private static final Logger LOG =
             Logger.getLogger(ContextInitializer.class.getName());
 
     @Override
     public void contextInitialized(ServletContextEvent event) {
-
         AppConfig config = AppConfig.load(event.getServletContext()::getInitParameter);
         Path records = config.getHistoryPath();
 
@@ -29,7 +27,6 @@ public class ContextInitializer implements ServletContextListener {
                 LOG.log(Level.SEVERE,
                         "The records folder is not writable: {0}", records);
             }
-
         } catch (IOException | RuntimeException e) {
             LOG.log(Level.SEVERE,
                     "Could not create the records folder: " + records, e);

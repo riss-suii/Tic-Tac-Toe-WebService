@@ -3,7 +3,6 @@ package com.svi.dto.response;
 import java.util.List;
 
 public class GameListResponse extends MessageResponse {
-
     private List<GameIdDto> list;
 
     public GameListResponse() {

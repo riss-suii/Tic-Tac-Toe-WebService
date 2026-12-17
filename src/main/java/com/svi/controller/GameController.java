@@ -2,8 +2,6 @@ package com.svi.controller;
 
 import com.svi.constant.Messages;
 import com.svi.dto.request.SaveMoveRequest;
-import com.svi.dto.response.GameListResponse;
-import com.svi.dto.response.GameResultResponse;
 import com.svi.dto.response.MessageResponse;
 import com.svi.dto.response.MoveListResponse;
 import com.svi.mapper.MoveMapper;
@@ -23,12 +21,10 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.util.Locale;
 
 @RequestScoped
 @Path("/games")
 public class GameController {
-
     private final GameService gameService;
 
     @Inject
@@ -36,7 +32,6 @@ public class GameController {
         this.gameService = gameService;
     }
 
-    /** Required by CDI to create the client proxy. */
     protected GameController() {
         this.gameService = null;
     }
@@ -53,25 +48,10 @@ public class GameController {
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
-    public GameListResponse listGames() {
-        return new GameListResponse(MoveMapper.toGameIdDtos(gameService.listGameIds()), Messages.FOUND);
-    }
-
-    @GET
-    @Produces(MediaType.APPLICATION_JSON)
     @Path("/{gameid}")
     public MoveListResponse getMoves(
             @PathParam("gameid")
             @Pattern(regexp = Patterns.UUID, message = Messages.PATH_GAME_ID_INVALID) String gameId) {
         return new MoveListResponse(MoveMapper.toMoveDtos(gameService.getMoves(gameId)), Messages.FOUND);
-    }
-
-    @GET
-    @Produces(MediaType.APPLICATION_JSON)
-    @Path("/{gameid}/result")
-    public GameResultResponse getResult(
-            @PathParam("gameid")
-            @Pattern(regexp = Patterns.UUID, message = Messages.PATH_GAME_ID_INVALID) String gameId) {
-        return new GameResultResponse(gameId.toLowerCase(Locale.ROOT), gameService.getResult(gameId), Messages.FOUND);
     }
 }

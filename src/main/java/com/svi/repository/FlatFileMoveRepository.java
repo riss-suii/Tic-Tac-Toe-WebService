@@ -16,8 +16,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.Predicate;
-import java.util.stream.Stream;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -31,7 +29,6 @@ public class FlatFileMoveRepository implements MoveRepository {
         this.config = config;
     }
 
-    /** Required by CDI to create the client proxy. */
     protected FlatFileMoveRepository() {
         this.config = null;
     }
@@ -40,10 +37,6 @@ public class FlatFileMoveRepository implements MoveRepository {
         return config.getHistoryPath();
     }
 
-    /**
-     * Appends the six-field move record to {@code <gameid>.txt} and adds the game id
-     * to {@code <playerid>.txt} if it is not listed there yet.
-     */
     @Override
     public void save(Move move) {
         Path gameFile = FlatFileUtil.fileFor(recordsPath(), move.getGameId());
@@ -61,16 +54,6 @@ public class FlatFileMoveRepository implements MoveRepository {
                 throw new ApiException(500, Messages.UNABLE_TO_SAVE_MOVE, e);
             }
         }
-    }
-
-    @Override
-    public List<String> findAllGameIds() {
-        return listIds(line -> line.indexOf(',') >= 0);
-    }
-
-    @Override
-    public List<String> findAllPlayerIds() {
-        return listIds(FlatFileUtil::isUuid);
     }
 
     @Override
@@ -110,28 +93,5 @@ public class FlatFileMoveRepository implements MoveRepository {
         } catch (IOException e) {
             throw new ApiException(500, Messages.UNABLE_TO_READ_RECORDS, e);
         }
-    }
-
-    private List<String> listIds(Predicate<String> firstLineMatches) {
-        if (!Files.isDirectory(recordsPath())) {
-            return Collections.emptyList();
-        }
-        List<String> ids = new ArrayList<>();
-        try (Stream<Path> files = Files.list(recordsPath())) {
-            files.map(path -> path.getFileName().toString())
-                    .filter(name -> name.endsWith(".txt"))
-                    .map(name -> name.substring(0, name.length() - 4))
-                    .filter(FlatFileUtil::isUuid)
-                    .forEach(id -> {
-                        List<String> lines = read(id);
-                        if (!lines.isEmpty() && firstLineMatches.test(lines.get(0))) {
-                            ids.add(id);
-                        }
-                    });
-        } catch (IOException e) {
-            throw new ApiException(500, Messages.UNABLE_TO_READ_RECORDS, e);
-        }
-        Collections.sort(ids);
-        return ids;
     }
 }
