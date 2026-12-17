@@ -3,7 +3,6 @@
 A Jakarta EE (JAX-RS) REST service that records tic-tac-toe moves. Every game is stored as one
 text file, so no database is needed.
 
-The WAR also contains a live two-player board (`com.svi.servlet.MultiplayerServlet`, see below).
 The game's frontend is a separate project; it calls this service at
 `http://<host>:8080/tictactoeserver/api/v1`.
 
@@ -39,20 +38,6 @@ Base path `/api/v1`. All bodies are JSON.
 | POST | `/games/save` | Save a move. `200` on success |
 | GET | `/games/{gameid}` | Moves of a game, oldest first |
 | GET | `/players/{playerid}/games` | Games a player took part in, oldest first |
-
-### Live multiplayer (`MultiplayerServlet`)
-
-For 2-player games while they are happening. All `GET`, plain-text replies, games kept
-in memory only. Base path `/multiplayer` (next to `/api/v1`).
-
-| Path | Parameters | Reply |
-|---|---|---|
-| `/multiplayer/createGame` | `key` | `X` for the first player, `O` for the second, `[GAME ALREADY STARTED]` for later callers |
-| `/multiplayer/check` | `key` | `true` once the game has two players |
-| `/multiplayer/board` | `key` | The board, e.g. `X::O::::::` (each tile followed by `:`), or `[GAME NOT YET STARTED]` |
-| `/multiplayer/move` | `key`, `tile`, `y`, `x` | `OK`, or `[TAKEN]` if the cell is occupied |
-| `/multiplayer/roll` | `key`, `tile` | Dice-roll sync: `WAIT` until both players pressed ROLL, then `GO:<ms remaining>` so both animations start together |
-| `/multiplayer/reset` | `key` | Removes the game; always `OK` |
 
 Save-move body:
 
@@ -112,7 +97,6 @@ com.svi
   config/      AppConfig, ConfigProducer, ContextInitializer, CorsFilter
   constant/    Messages
   controller/  GameController, PlayerController, HealthController
-  servlet/     MultiplayerServlet (live 2-player board, /multiplayer/*)
   service/     GameService, PlayerService, HealthService (interfaces)
   service/impl GameServiceImpl, PlayerServiceImpl, HealthServiceImpl, MoveOrdering
   repository/  MoveRepository, FlatFileMoveRepository
