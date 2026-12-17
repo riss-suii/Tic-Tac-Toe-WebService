@@ -1,10 +1,10 @@
 package com.svi.controller;
 
-import javax.enterprise.context.RequestScoped;
 import com.svi.constant.Messages;
 import com.svi.dto.response.HealthResponse;
 import com.svi.service.HealthService;
 
+import javax.enterprise.context.RequestScoped;
 import javax.inject.Inject;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
@@ -14,7 +14,6 @@ import javax.ws.rs.core.Response;
 
 @RequestScoped
 @Path("/health")
-@Produces(MediaType.APPLICATION_JSON)
 public class HealthController {
 
     private final HealthService healthService;
@@ -30,6 +29,7 @@ public class HealthController {
     }
 
     @GET
+    @Produces(MediaType.APPLICATION_JSON)
     public Response health() {
         if (healthService.isUp()) {
             return Response.ok(new HealthResponse(Messages.STATUS_UP, Messages.SERVICE_RUNNING)).build();

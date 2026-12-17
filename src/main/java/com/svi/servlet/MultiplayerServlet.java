@@ -1,5 +1,7 @@
 package com.svi.servlet;
 
+import com.svi.config.AppConfig;
+
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
@@ -42,14 +44,21 @@ public class MultiplayerServlet extends HttpServlet {
         private int players;
         private boolean rollReadyX;
         private boolean rollReadyO;
-        private long rollStartAtMillis; // 0 until both players pressed ROLL
+        private long rollStartAtMillis;
     }
 
     private final Map<String, Game> games = new HashMap<>();
 
+    private AppConfig config;
+
+    @Override
+    public void init() {
+        config = AppConfig.load(getServletContext()::getInitParameter);
+    }
+
     @Override
     protected void doOptions(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        reply(resp, "");
+        reply(req, resp, "");
     }
 
     @Override
@@ -64,23 +73,23 @@ public class MultiplayerServlet extends HttpServlet {
 
         switch (action) {
             case "createGame":
-                reply(resp, createGame(key));
+                reply(req, resp, createGame(key));
                 break;
             case "check":
-                reply(resp, Boolean.toString(started(key)));
+                reply(req, resp, Boolean.toString(started(key)));
                 break;
             case "board":
-                reply(resp, board(key));
+                reply(req, resp, board(key));
                 break;
             case "move":
-                reply(resp, move(req, key));
+                reply(req, resp, move(req, key));
                 break;
             case "roll":
-                reply(resp, roll(req, key));
+                reply(req, resp, roll(req, key));
                 break;
             case "reset":
                 games.remove(key);
-                reply(resp, "OK");
+                reply(req, resp, "OK");
                 break;
             default:
                 resp.sendError(HttpServletResponse.SC_NOT_FOUND, "unknown action: " + action);
@@ -130,7 +139,6 @@ public class MultiplayerServlet extends HttpServlet {
         }
         int x = coordinate(req.getParameter("x"));
         int y = coordinate(req.getParameter("y"));
-        // Board index 0-8, left to right, top to bottom, as the history service uses.
         int index = y * 3 + x;
         if (game.board[index] != null) return TAKEN;
         game.board[index] = tile;
@@ -169,10 +177,13 @@ public class MultiplayerServlet extends HttpServlet {
         }
     }
 
-    private void reply(HttpServletResponse resp, String text) throws IOException {
+    private void reply(HttpServletRequest req, HttpServletResponse resp, String text) throws IOException {
         resp.setContentType("text/plain;charset=UTF-8");
-        // So a separately served copy of the frontend can use this servlet too.
-        resp.setHeader("Access-Control-Allow-Origin", "*");
+        String origin = req.getHeader("Origin");
+        if (config.isOriginAllowed(origin)) {
+            resp.setHeader("Access-Control-Allow-Origin", origin);
+            resp.addHeader("Vary", "Origin");
+        }
         resp.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
         resp.getWriter().write(text);
     }

@@ -1,6 +1,5 @@
 package com.svi.controller;
 
-import javax.enterprise.context.RequestScoped;
 import com.svi.constant.Messages;
 import com.svi.dto.request.SaveMoveRequest;
 import com.svi.dto.response.GameListResponse;
@@ -11,6 +10,7 @@ import com.svi.mapper.MoveMapper;
 import com.svi.service.GameService;
 import com.svi.utils.Patterns;
 
+import javax.enterprise.context.RequestScoped;
 import javax.inject.Inject;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -27,7 +27,6 @@ import java.util.Locale;
 
 @RequestScoped
 @Path("/games")
-@Produces(MediaType.APPLICATION_JSON)
 public class GameController {
 
     private final GameService gameService;
@@ -43,6 +42,7 @@ public class GameController {
     }
 
     @POST
+    @Produces(MediaType.APPLICATION_JSON)
     @Path("/save")
     @Consumes(MediaType.APPLICATION_JSON)
     public Response saveMove(@NotNull(message = Messages.BODY_REQUIRED) @Valid SaveMoveRequest request) {
@@ -52,11 +52,13 @@ public class GameController {
     }
 
     @GET
+    @Produces(MediaType.APPLICATION_JSON)
     public GameListResponse listGames() {
         return new GameListResponse(MoveMapper.toGameIdDtos(gameService.listGameIds()), Messages.FOUND);
     }
 
     @GET
+    @Produces(MediaType.APPLICATION_JSON)
     @Path("/{gameid}")
     public MoveListResponse getMoves(
             @PathParam("gameid")
@@ -65,6 +67,7 @@ public class GameController {
     }
 
     @GET
+    @Produces(MediaType.APPLICATION_JSON)
     @Path("/{gameid}/result")
     public GameResultResponse getResult(
             @PathParam("gameid")

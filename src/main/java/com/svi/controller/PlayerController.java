@@ -1,6 +1,5 @@
 package com.svi.controller;
 
-import javax.enterprise.context.RequestScoped;
 import com.svi.constant.Messages;
 import com.svi.dto.response.GameIdDto;
 import com.svi.dto.response.GameListResponse;
@@ -10,6 +9,7 @@ import com.svi.mapper.MoveMapper;
 import com.svi.service.PlayerService;
 import com.svi.utils.Patterns;
 
+import javax.enterprise.context.RequestScoped;
 import javax.inject.Inject;
 import javax.validation.constraints.Pattern;
 import javax.ws.rs.GET;
@@ -21,7 +21,6 @@ import java.util.List;
 
 @RequestScoped
 @Path("/players")
-@Produces(MediaType.APPLICATION_JSON)
 public class PlayerController {
 
     private final PlayerService playerService;
@@ -36,11 +35,13 @@ public class PlayerController {
     }
 
     @GET
+    @Produces(MediaType.APPLICATION_JSON)
     public PlayerListResponse listPlayers() {
         return new PlayerListResponse(MoveMapper.toPlayerIdDtos(playerService.listPlayerIds()), Messages.FOUND);
     }
 
     @GET
+    @Produces(MediaType.APPLICATION_JSON)
     @Path("/{playerid}/games")
     public GameListResponse getGames(
             @PathParam("playerid")
@@ -50,6 +51,7 @@ public class PlayerController {
     }
 
     @GET
+    @Produces(MediaType.APPLICATION_JSON)
     @Path("/{playerid}/moves")
     public MoveListResponse getMoves(
             @PathParam("playerid")

@@ -10,7 +10,6 @@ public class Main extends Application {
 
     @Override
     public Map<String, Object> getProperties() {
-        // Without this, Jersey answers OPTIONS requests with a WADL document.
         return Collections.singletonMap("jersey.config.server.wadl.disableWadl", true);
     }
 }

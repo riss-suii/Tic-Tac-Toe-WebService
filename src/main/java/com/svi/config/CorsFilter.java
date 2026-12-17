@@ -41,9 +41,7 @@ public class CorsFilter implements ContainerRequestFilter, ContainerResponseFilt
         String origin = request.getHeaderString("Origin");
         MultivaluedMap<String, Object> headers = response.getHeaders();
 
-        if (config.getAllowedOrigins().contains("*")) {
-            headers.putSingle("Access-Control-Allow-Origin", "*");
-        } else if (config.isOriginAllowed(origin)) {
+        if (config.isOriginAllowed(origin)) {
             headers.putSingle("Access-Control-Allow-Origin", origin);
             headers.add("Vary", "Origin");
         }

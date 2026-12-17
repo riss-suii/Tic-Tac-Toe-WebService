@@ -13,7 +13,6 @@ import javax.ws.rs.ext.Provider;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-
 @Provider
 public class GlobalExceptionHandler implements ExceptionMapper<Throwable> {
 

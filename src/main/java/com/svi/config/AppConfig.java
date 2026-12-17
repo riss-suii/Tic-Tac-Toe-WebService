@@ -11,7 +11,6 @@ import java.util.Properties;
 import java.util.Set;
 import java.util.function.Function;
 
-
 public final class AppConfig {
 
     public static final String HISTORY_PATH_KEY = "records.path";
@@ -40,7 +39,7 @@ public final class AppConfig {
         if (originList != null) {
             for (String origin : originList.split(",")) {
                 String trimmed = origin.trim();
-                if (!trimmed.isEmpty()) {
+                if (!trimmed.isEmpty() && !"*".equals(trimmed)) {
                     origins.add(trimmed.replaceAll("/+$", ""));
                 }
             }

@@ -65,13 +65,11 @@ public class FlatFileMoveRepository implements MoveRepository {
 
     @Override
     public List<String> findAllGameIds() {
-        // Game files hold comma-separated move records.
         return listIds(line -> line.indexOf(',') >= 0);
     }
 
     @Override
     public List<String> findAllPlayerIds() {
-        // Player files hold one game id per line.
         return listIds(FlatFileUtil::isUuid);
     }
 

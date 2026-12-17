@@ -43,7 +43,7 @@ Settings are in `src/main/resources/application.properties`. Each setting can be
 | Key | Default | Meaning |
 |---|---|---|
 | `records.path` | `records` | Folder holding the game files. A relative path is resolved against the Payara domain folder (the working directory outside Payara). |
-| `cors.allowed.origin` | `*` | Sent as `Access-Control-Allow-Origin`. Set a single origin such as `http://localhost:3000` to restrict it. |
+| `cors.allowed.origin` | `http://localhost:8080,http://localhost:5500,http://127.0.0.1:5500` | Comma-separated origins allowed to call the service from another origin. `*` is ignored. |
 
 ## Endpoints
 
@@ -93,7 +93,7 @@ Save-move body:
 ### Validation and errors
 
 The request body is checked with Bean Validation (`@NotNull`, `@Valid`, `@Pattern`, `@Min`, `@Max`), path
-ids are checked with `@Pattern`, and the service re-checks the move (including impossible dates).
+ids are checked with `@Pattern`, and the service checks what annotations cannot: impossible dates, matching ids and occupied cells (400).
 Failures return a JSON body with a fixed message; details go to the server log.
 
 | Status | `msg` |
@@ -105,7 +105,7 @@ Failures return a JSON body with a fixed message; details go to the server log.
 | 500 | `The server ran into an unexpected exception.` |
 
 The service is a record keeper: it validates the shape of a move but does not enforce the rules of the
-game (turn order, occupied cells). `GameResult` ignores a repeated cell when working out the result.
+game such as turn order. It does reject a move on an occupied cell.
 
 ## Storage format
 
@@ -133,7 +133,7 @@ com.svi
   constant/    Messages
   controller/  GameController, PlayerController, HealthController
   servlet/     MultiplayerServlet (live 2-player board, /multiplayer/*)
-  service/     GameService, PlayerService, HealthService
+  service/     service interfaces (implementations in service/impl)
   repository/  MoveRepository, FlatFileMoveRepository
   dto/         request/SaveMoveRequest, response/*
   mapper/      MoveMapper
