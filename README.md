@@ -69,8 +69,10 @@ the same request (about every 200 ms) until both players have pressed:
 { "key": "MARIO1", "tile": "X", "round": 1 }
 ```
 
-`key` is the shared room key (3-16 letters or numbers), `tile` is `X` or `O`,
-and `round` starts at 1. The first player gets:
+`key` is the shared room key (3-16 letters or numbers, matched case-insensitively
+and echoed back in uppercase), `tile` is `X` or `O`, and `round` is 1 to 100000
+(the next round starts fresh). A missing key, a tile other than `X`/`O`, or a
+round outside that range is a `400`. The first player gets:
 
 ```json
 { "msg": "Waiting for the other player to press ROLL.", "key": "MARIO1", "tile": "X", "round": 1,
@@ -132,7 +134,7 @@ com.svi
   service/     GameService, PlayerService, HealthService, DiceRollService (interfaces)
   service/impl GameServiceImpl, PlayerServiceImpl, HealthServiceImpl, DiceRollServiceImpl
   repository/  MoveRepository, FlatFileMoveRepository
-  dto/         request/SaveMoveRequest, response/*
+  dto/         request/SaveMoveRequest, request/DiceRollRequest, response/*
   mapper/      MoveMapper
   model/       Move
   exception/   ApiException, InvalidRequestException, RecordNotFoundException,
