@@ -8,6 +8,7 @@ import com.svi.model.Move;
 import com.svi.repository.MoveRepository;
 import com.svi.service.GameService;
 import com.svi.utils.FlatFileUtil;
+import com.svi.utils.MoveOrdering;
 import com.svi.utils.MoveValidator;
 
 import javax.enterprise.context.ApplicationScoped;

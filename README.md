@@ -130,12 +130,12 @@ com.svi
   constant/    Messages
   controller/  GameController, PlayerController, HealthController, DiceRollController
   service/     GameService, PlayerService, HealthService, DiceRollService (interfaces)
-  service/impl GameServiceImpl, PlayerServiceImpl, HealthServiceImpl, MoveOrdering, DiceRollServiceImpl
+  service/impl GameServiceImpl, PlayerServiceImpl, HealthServiceImpl, DiceRollServiceImpl
   repository/  MoveRepository, FlatFileMoveRepository
   dto/         request/SaveMoveRequest, response/*
   mapper/      MoveMapper
   model/       Move
   exception/   ApiException, InvalidRequestException, RecordNotFoundException,
-               GlobalExceptionHandler, ConstraintViolationMapper
-  utils/       FlatFileUtil, MoveValidator, Patterns
+               GlobalExceptionHandler
+  utils/       FlatFileUtil, MoveValidator, MoveOrdering, Patterns
 ```

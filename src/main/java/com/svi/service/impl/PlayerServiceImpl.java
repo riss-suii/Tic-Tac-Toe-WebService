@@ -4,6 +4,7 @@ import com.svi.constant.Messages;
 import com.svi.exception.RecordNotFoundException;
 import com.svi.repository.MoveRepository;
 import com.svi.service.PlayerService;
+import com.svi.utils.MoveOrdering;
 
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
