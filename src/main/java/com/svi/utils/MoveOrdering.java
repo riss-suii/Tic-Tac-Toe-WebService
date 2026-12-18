@@ -29,7 +29,8 @@ public final class MoveOrdering {
             String firstDate = moves.stream().findFirst().map(Move::getDateSave).orElse("");
             keyed.add(new AbstractMap.SimpleEntry<>(firstDate, gameId));
         }
-        keyed.sort(Comparator.comparing(Map.Entry::getKey).thenComparing(Map.Entry::getValue));
+        keyed.sort(Comparator.<Map.Entry<String, String>, String>comparing(entry -> entry.getKey())
+                .thenComparing(entry -> entry.getValue()));
 
         List<String> ordered = new ArrayList<>();
         for (Map.Entry<String, String> entry : keyed) {
