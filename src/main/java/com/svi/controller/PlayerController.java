@@ -36,7 +36,7 @@ public class PlayerController {
     @Path("/{playerid}/games")
     public GameListResponse getGames(
             @PathParam("playerid")
-            @Pattern(regexp = Patterns.UUID, message = Messages.PATH_PLAYER_ID_INVALID) String playerId) {
+            @Pattern(regexp = Patterns.UUID, message = Messages.PLAYER_ID_INVALID) String playerId) {
         List<GameIdDto> games = MoveMapper.toGameIdDtos(playerService.getGameIds(playerId));
         return new GameListResponse(games, Messages.FOUND);
     }

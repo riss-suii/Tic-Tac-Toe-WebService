@@ -39,8 +39,6 @@ public final class Messages {
     public static final String LOCATION_INVALID = "location must be 0 to 8";
     public static final String DATE_SAVE_REQUIRED = "datesave is required";
     public static final String DATE_SAVE_INVALID = "datesave must be yyyy-MM-dd HH:mm:ss";
-    public static final String PATH_GAME_ID_INVALID = "gameId must be a UUID";
-    public static final String PATH_PLAYER_ID_INVALID = "playerId must be a UUID";
     public static final String GAME_KEY_REQUIRED = "key is required";
     public static final String GAME_KEY_INVALID = "key must be 3 to 16 letters or numbers";
     public static final String ROUND_REQUIRED = "round is required";

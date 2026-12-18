@@ -51,7 +51,7 @@ public class GameController {
     @Path("/{gameid}")
     public MoveListResponse getMoves(
             @PathParam("gameid")
-            @Pattern(regexp = Patterns.UUID, message = Messages.PATH_GAME_ID_INVALID) String gameId) {
+            @Pattern(regexp = Patterns.UUID, message = Messages.GAME_ID_INVALID) String gameId) {
         return new MoveListResponse(MoveMapper.toMoveDtos(gameService.getMoves(gameId)), Messages.FOUND);
     }
 }
