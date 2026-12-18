@@ -1,7 +1,7 @@
 # Tic Tac Toe Web Service
 
-A Jakarta EE (JAX-RS) REST service that records tic-tac-toe moves. Every game is stored as one
-text file, so no database is needed.
+A Jakarta EE (JAX-RS) REST service that records tic-tac-toe moves and syncs the dice roll
+in 2-player games. Every game is stored as one text file, so no database is needed.
 
 The game's frontend is a separate project; it calls this service at
 `http://<host>:8080/tictactoeserver/api/v1`.
@@ -38,6 +38,7 @@ Base path `/api/v1`. All bodies are JSON.
 | POST | `/games/save` | Save a move. `200` on success |
 | GET | `/games/{gameid}` | Moves of a game, oldest first |
 | GET | `/players/{playerid}/games` | Games a player took part in, oldest first |
+| POST | `/dice/roll` | Press ROLL for a key and round; `WAIT` until both players pressed, then `GO` with a shared start time |
 
 Save-move body:
 
@@ -54,6 +55,36 @@ Save-move body:
 
 `gameid` and `playerid` are UUIDs, `playerName` is 1-50 characters without commas, `symbol` is `X` or `O`, `location` is the cell `0`-`8`
 (left to right, top to bottom) and `datesave` is `yyyy-MM-dd HH:mm:ss`.
+
+### Dice roll sync
+
+For 2-player games while they are happening. State is kept in memory only
+(a restart clears it) and nothing is written to the records files. The sync
+is per room `key` and `round`, so the next round starts fresh.
+
+Each player sends `POST /dice/roll` when they press ROLL, and keeps sending
+the same request (about every 200 ms) until both players have pressed:
+
+```json
+{ "key": "MARIO1", "tile": "X", "round": 1 }
+```
+
+`key` is the shared room key (3-16 letters or numbers), `tile` is `X` or `O`,
+and `round` starts at 1. The first player gets:
+
+```json
+{ "msg": "Waiting for the other player to press ROLL.", "key": "MARIO1", "tile": "X", "round": 1,
+  "status": "WAIT", "xReady": true, "oReady": false, "delayMs": 0, "startAt": 0 }
+```
+
+Once the second player presses, both players get `GO`. `startAt` (epoch
+milliseconds, `0` while waiting) is set once, about 1200 ms after the second
+press, and never moves on later calls; `delayMs` is how long the caller should still wait
+from when it received the reply. Both screens start their dice animation
+after that delay, so the rolls begin together.
+
+Expired syncs are removed: a waiting state after 10 minutes without a call,
+and a `GO` state 60 seconds after `startAt`.
 
 ### Validation and errors
 
@@ -86,7 +117,8 @@ Writes are synchronised, and a damaged line is skipped (and logged).
 ## Postman
 
 Import `postman/TicTacToe.postman_collection.json` (Collection v2.1) and run it. It generates its own game and
-player ids, saves moves, reads them back and covers the validation, 404 and CORS cases. Change the
+player ids, saves moves, reads them back, covers the validation, 404 and CORS cases, and checks the dice
+roll sync (X waits, O releases GO, and a repeat call keeps the same `startAt`). Change the
 `baseUrl` collection variable if your context root differs.
 
 ## Project layout
@@ -96,9 +128,9 @@ com.svi
   Main
   config/      AppConfig, ConfigProducer, ContextInitializer, CorsFilter
   constant/    Messages
-  controller/  GameController, PlayerController, HealthController
-  service/     GameService, PlayerService, HealthService (interfaces)
-  service/impl GameServiceImpl, PlayerServiceImpl, HealthServiceImpl, MoveOrdering
+  controller/  GameController, PlayerController, HealthController, DiceRollController
+  service/     GameService, PlayerService, HealthService, DiceRollService (interfaces)
+  service/impl GameServiceImpl, PlayerServiceImpl, HealthServiceImpl, MoveOrdering, DiceRollServiceImpl
   repository/  MoveRepository, FlatFileMoveRepository
   dto/         request/SaveMoveRequest, response/*
   mapper/      MoveMapper

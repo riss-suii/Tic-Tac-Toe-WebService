@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "6b1f2c9e-4a7d-4e3b-9c55-2d8f0a1e7b10",
     "name": "Tic Tac Toe Web Service",
-    "description": "REST API that records tic-tac-toe moves (JAX-RS on Payara).\n\nBase URL: `{{baseUrl}}` = `http://localhost:8080/tictactoeserver/api/v1`.\n\nNo environment needed. Run the whole collection in order: it creates fresh game and player ids, plays a game where X wins, reads it back, then checks validation, 404, 405, 415 and CORS behaviour. Every request has tests.",
+    "description": "REST API that records tic-tac-toe moves and syncs dice rolls (JAX-RS on Payara).\n\nBase URL: `{{baseUrl}}` = `http://localhost:8080/tictactoeserver/api/v1`.\n\nNo environment needed. Run the whole collection in order: it creates fresh game and player ids, plays a game where X wins, reads it back, then checks validation, 404, 405, 415, CORS behaviour and the dice roll sync (07: X waits, O releases GO, repeat call keeps the same startAt). Every request has tests.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -1920,6 +1920,194 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "07 - Dice roll sync",
+      "description": "X presses ROLL (WAIT), O presses ROLL (GO with a shared startAt), X asks again (GO, same startAt). A fresh key is generated per run, and the sync state is in memory only.",
+      "item": [
+        {
+          "name": "X presses ROLL - WAIT",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('diceKey', 'DICE' + Math.floor(100000 + Math.random() * 900000));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test(\"WAIT with only X ready\", function () {",
+                  "    pm.expect(json.status).to.eql(\"WAIT\");",
+                  "    pm.expect(json.xReady).to.eql(true);",
+                  "    pm.expect(json.oReady).to.eql(false);",
+                  "    pm.expect(json.delayMs).to.eql(0);",
+                  "    pm.expect(json.startAt).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dice/roll",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dice",
+                "roll"
+              ]
+            },
+            "description": "X presses ROLL for round 1 of a fresh key.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"{{diceKey}}\",\n  \"tile\": \"X\",\n  \"round\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "O presses ROLL - GO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test(\"GO with both ready and a shared start time\", function () {",
+                  "    pm.expect(json.status).to.eql(\"GO\");",
+                  "    pm.expect(json.xReady).to.eql(true);",
+                  "    pm.expect(json.oReady).to.eql(true);",
+                  "    pm.expect(json.delayMs).to.be.above(0);",
+                  "    pm.expect(json.delayMs).to.be.at.most(1200);",
+                  "    pm.expect(json.startAt).to.be.a(\"number\");",
+                  "});",
+                  "pm.collectionVariables.set('diceStartAt', json.startAt);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dice/roll",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dice",
+                "roll"
+              ]
+            },
+            "description": "O presses ROLL for the same key and round; this reply and the next one are GO.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"{{diceKey}}\",\n  \"tile\": \"O\",\n  \"round\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X asks again - GO, same startAt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test(\"GO with the same startAt as O got\", function () {",
+                  "    pm.expect(json.status).to.eql(\"GO\");",
+                  "    pm.expect(json.startAt).to.eql(Number(pm.collectionVariables.get('diceStartAt')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dice/roll",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dice",
+                "roll"
+              ]
+            },
+            "description": "X asks again for the same key and round; startAt must not move.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"{{diceKey}}\",\n  \"tile\": \"X\",\n  \"round\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "event": [
@@ -1998,6 +2186,16 @@
     {
       "key": "playerOName",
       "value": "Kyla",
+      "type": "string"
+    },
+    {
+      "key": "diceKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "diceStartAt",
+      "value": "",
       "type": "string"
     }
   ]
