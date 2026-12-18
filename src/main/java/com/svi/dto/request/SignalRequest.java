@@ -1,5 +1,6 @@
 package com.svi.dto.request;
 
+import com.svi.constant.Limits;
 import com.svi.constant.Messages;
 import com.svi.utils.Patterns;
 
@@ -14,8 +15,8 @@ public class SignalRequest {
     private String playerid;
 
     @NotNull(message = Messages.ROUND_REQUIRED)
-    @Min(value = 1, message = Messages.ROUND_INVALID)
-    @Max(value = 100000, message = Messages.ROUND_INVALID)
+    @Min(value = Limits.MIN_ROUND, message = Messages.ROUND_INVALID)
+    @Max(value = Limits.MAX_ROUND, message = Messages.ROUND_INVALID)
     private Integer round;
 
     public SignalRequest() {

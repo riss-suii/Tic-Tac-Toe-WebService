@@ -1,6 +1,6 @@
 # Tic Tac Toe Web Service
 
-A Jakarta EE (JAX-RS) REST service that records tic-tac-toe moves and syncs the dice roll
+A Jakarta EE 8 (JAX-RS, `javax.*` namespace) REST service that records tic-tac-toe moves and syncs the dice roll
 in 2-player games. Every game is stored as one text file, so no database is needed.
 
 The game's frontend is a separate project; it calls this service at

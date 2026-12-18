@@ -11,7 +11,7 @@
 
     <name>TicTacToe-WebService</name>
     <description>
-        REST API for recording Tic Tac Toe game moves.
+        REST API for recording Tic Tac Toe game moves and syncing dice rolls, rematch and leave signals.
     </description>
 
     <properties>
