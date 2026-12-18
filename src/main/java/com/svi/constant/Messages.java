@@ -13,6 +13,8 @@ public final class Messages {
     public static final String ROLL_STATUS_GO = "GO";
     public static final String DICE_WAITING = "Waiting for the other player to press ROLL.";
     public static final String DICE_READY = "Both players pressed ROLL.";
+    public static final String SIGNAL_SAVED = "Signal saved.";
+    public static final String SIGNALS_FOUND = "Signals found.";
 
     public static final String BAD_REQUEST = "Record could not be saved.";
     public static final String NOT_FOUND = "Record not found.";

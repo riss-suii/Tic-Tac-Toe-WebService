@@ -1,5 +1,6 @@
 package com.svi.service.impl;
 
+import com.svi.constant.Limits;
 import com.svi.constant.Messages;
 import com.svi.dto.request.DiceRollRequest;
 import com.svi.dto.response.DiceRollResponse;
@@ -44,7 +45,7 @@ public class DiceRollServiceImpl implements DiceRollService {
         if (!"X".equals(tile) && !"O".equals(tile)) throw new InvalidRequestException(Messages.SYMBOL_INVALID);
         Integer round = request.getRound();
         if (round == null) throw new InvalidRequestException(Messages.ROUND_REQUIRED);
-        if (round < DiceRollRequest.MIN_ROUND || round > DiceRollRequest.MAX_ROUND) throw new InvalidRequestException(Messages.ROUND_INVALID);
+        if (round < Limits.MIN_ROUND || round > Limits.MAX_ROUND) throw new InvalidRequestException(Messages.ROUND_INVALID);
 
         long now = System.currentTimeMillis();
         removeExpired(now);

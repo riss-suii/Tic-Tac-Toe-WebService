@@ -1,5 +1,6 @@
 package com.svi.dto.request;
 
+import com.svi.constant.Limits;
 import com.svi.constant.Messages;
 import com.svi.utils.Patterns;
 
@@ -9,9 +10,6 @@ import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 
 public class SaveMoveRequest {
-    public static final int MIN_LOCATION = 0;
-    public static final int MAX_LOCATION = 8;
-
     @NotNull(message = Messages.GAME_ID_REQUIRED)
     @Pattern(regexp = Patterns.UUID, message = Messages.GAME_ID_INVALID)
     private String gameid;
@@ -29,8 +27,8 @@ public class SaveMoveRequest {
     private String symbol;
 
     @NotNull(message = Messages.LOCATION_REQUIRED)
-    @Min(value = MIN_LOCATION, message = Messages.LOCATION_INVALID)
-    @Max(value = MAX_LOCATION, message = Messages.LOCATION_INVALID)
+    @Min(value = Limits.MIN_LOCATION, message = Messages.LOCATION_INVALID)
+    @Max(value = Limits.MAX_LOCATION, message = Messages.LOCATION_INVALID)
     private Integer location;
 
     @NotNull(message = Messages.DATE_SAVE_REQUIRED)
