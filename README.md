@@ -39,6 +39,9 @@ Base path `/api/v1`. All bodies are JSON.
 | GET | `/games/{gameid}` | Moves of a game, oldest first |
 | GET | `/players/{playerid}/games` | Games a player took part in, oldest first |
 | POST | `/dice/roll` | Press ROLL for a key and round; `WAIT` until both players pressed, then `GO` with a shared start time |
+| POST | `/signals/rematch/{key}` | Record that a player wants a rematch, and return the signals for that key and round |
+| POST | `/signals/leave/{key}` | Record that a player left, and return the signals for that key and round |
+| GET | `/signals/{key}?round=n` | Read the rematch and leave signals for a key and round |
 
 Save-move body:
 
@@ -88,6 +91,34 @@ after that delay, so the rolls begin together.
 Expired syncs are removed: a waiting state after 10 minutes without a call,
 and a `GO` state 60 seconds after `startAt`.
 
+### Rematch and leave signals
+
+The history service can also carry the two signals the game needs after a
+round: a player wants a rematch, or a player left. They are explicit calls,
+not inferred from the board, and they have no other side effects: nothing is
+written to the records files, no game or board state is changed, and reading
+them does not clear them. State is in memory only (a restart clears it), per
+key and round, and is removed after 10 minutes without a call.
+
+A player sends `POST /signals/rematch/{key}` or `POST /signals/leave/{key}` with:
+
+```json
+{ "playerid": "0b9f5c1e-6d3a-4e5b-8a77-3c2d1e0f9a10", "round": 1 }
+```
+
+Both answer with the full signal state for that key and round, so a caller
+can see at once whether the other player already answered:
+
+```json
+{ "msg": "Signal saved.", "key": "MARIO1", "round": 1,
+  "rematch": ["0b9f5c1e-6d3a-4e5b-8a77-3c2d1e0f9a10"], "leave": [] }
+```
+
+`GET /signals/{key}?round=1` returns the same shape with `"msg": "Signals found."`
+(and empty lists when nobody signaled). Signaling twice is idempotent: a
+player appears once in each list. `key` is 3-16 letters or numbers (matched
+case-insensitively), `playerid` is a UUID, and `round` is 1 to 100000.
+
 ### Validation and errors
 
 The request body is checked with Bean Validation (`@NotNull`, `@Valid`, `@Pattern`, `@Min`, `@Max`), path
@@ -129,10 +160,10 @@ roll sync (X waits, O releases GO, and a repeat call keeps the same `startAt`). 
 com.svi
   Main
   config/      AppConfig, ConfigProducer, ContextInitializer, CorsFilter
-  constant/    Messages, ErrorResponses
-  controller/  GameController, PlayerController, HealthController, DiceRollController
-  service/     GameService, PlayerService, HealthService, DiceRollService (interfaces)
-  service/impl GameServiceImpl, PlayerServiceImpl, HealthServiceImpl, DiceRollServiceImpl
+  constant/    Messages, ErrorResponses, Limits
+  controller/  GameController, PlayerController, HealthController, DiceRollController, SignalController
+  service/     GameService, PlayerService, HealthService, DiceRollService, SignalService (interfaces)
+  service/impl GameServiceImpl, PlayerServiceImpl, HealthServiceImpl, DiceRollServiceImpl, SignalServiceImpl
   repository/  MoveRepository, FlatFileMoveRepository
   dto/         request/SaveMoveRequest, request/DiceRollRequest, response/*
   mapper/      MoveMapper
