@@ -9,6 +9,9 @@ import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 
 public class DiceRollRequest {
+    public static final int MIN_ROUND = 1;
+    public static final int MAX_ROUND = 100000;
+
     @NotNull(message = Messages.GAME_KEY_REQUIRED)
     @Pattern(regexp = Patterns.GAME_KEY, message = Messages.GAME_KEY_INVALID)
     private String key;
@@ -18,8 +21,8 @@ public class DiceRollRequest {
     private String tile;
 
     @NotNull(message = Messages.ROUND_REQUIRED)
-    @Min(value = 1, message = Messages.ROUND_INVALID)
-    @Max(value = 100000, message = Messages.ROUND_INVALID)
+    @Min(value = MIN_ROUND, message = Messages.ROUND_INVALID)
+    @Max(value = MAX_ROUND, message = Messages.ROUND_INVALID)
     private Integer round;
 
     public DiceRollRequest() {

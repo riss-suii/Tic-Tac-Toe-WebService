@@ -9,6 +9,7 @@ import com.svi.utils.Patterns;
 
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
+import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,6 +23,14 @@ import java.util.logging.Logger;
 @ApplicationScoped
 public class FlatFileMoveRepository implements MoveRepository {
     private static final Logger LOG = Logger.getLogger(FlatFileMoveRepository.class.getName());
+    private static final int MOVE_FIELD_COUNT = 6;
+    private static final int GAME_ID_FIELD = 0;
+    private static final int PLAYER_ID_FIELD = 1;
+    private static final int PLAYER_NAME_FIELD = 2;
+    private static final int SYMBOL_FIELD = 3;
+    private static final int LOCATION_FIELD = 4;
+    private static final int DATE_SAVE_FIELD = 5;
+    private static final int SPLIT_KEEP_TRAILING_EMPTY = -1;
     private final AppConfig config;
 
     @Inject
@@ -51,7 +60,7 @@ public class FlatFileMoveRepository implements MoveRepository {
                     FlatFileUtil.appendLine(playerFile, move.getGameId());
                 }
             } catch (IOException e) {
-                throw new ApiException(500, Messages.UNABLE_TO_SAVE_MOVE, e);
+                throw new ApiException(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(), Messages.UNABLE_TO_SAVE_MOVE, e);
             }
         }
     }
@@ -60,11 +69,11 @@ public class FlatFileMoveRepository implements MoveRepository {
     public List<Move> findByGame(String gameId) {
         List<Move> moves = new ArrayList<>();
         for (String line : read(gameId)) {
-            String[] fields = line.split(",", -1);
-            if (fields.length == 6 && FlatFileUtil.isUuid(fields[0]) && FlatFileUtil.isUuid(fields[1])
-                    && fields[3].matches(Patterns.SYMBOL) && fields[4].matches("[0-8]")) {
-                moves.add(new Move(fields[0].toLowerCase(Locale.ROOT), fields[1].toLowerCase(Locale.ROOT),
-                        fields[2], fields[3], Integer.parseInt(fields[4]), fields[5]));
+            String[] fields = line.split(",", SPLIT_KEEP_TRAILING_EMPTY);
+            if (fields.length == MOVE_FIELD_COUNT && FlatFileUtil.isUuid(fields[GAME_ID_FIELD]) && FlatFileUtil.isUuid(fields[PLAYER_ID_FIELD])
+                    && fields[SYMBOL_FIELD].matches(Patterns.SYMBOL) && fields[LOCATION_FIELD].matches(Patterns.LOCATION)) {
+                moves.add(new Move(fields[GAME_ID_FIELD].toLowerCase(Locale.ROOT), fields[PLAYER_ID_FIELD].toLowerCase(Locale.ROOT),
+                        fields[PLAYER_NAME_FIELD], fields[SYMBOL_FIELD], Integer.parseInt(fields[LOCATION_FIELD]), fields[DATE_SAVE_FIELD]));
             } else {
                 LOG.log(Level.WARNING, "Skipping invalid move record for {0}", gameId);
             }
@@ -91,7 +100,7 @@ public class FlatFileMoveRepository implements MoveRepository {
         try {
             return FlatFileUtil.readLines(file);
         } catch (IOException e) {
-            throw new ApiException(500, Messages.UNABLE_TO_READ_RECORDS, e);
+            throw new ApiException(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(), Messages.UNABLE_TO_READ_RECORDS, e);
         }
     }
 }

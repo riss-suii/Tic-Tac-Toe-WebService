@@ -20,6 +20,7 @@ public class DiceRollServiceImpl implements DiceRollService {
     private static final long GRACE_MS = 1200;
     private static final long WAITING_TTL_MS = 10L * 60 * 1000;
     private static final long GO_HOLD_MS = 60L * 1000;
+    private static final long START_AT_NOT_SET = 0L;
     private static final Pattern GAME_KEY = Pattern.compile(Patterns.GAME_KEY);
 
     private static final class RollState {
@@ -43,7 +44,7 @@ public class DiceRollServiceImpl implements DiceRollService {
         if (!"X".equals(tile) && !"O".equals(tile)) throw new InvalidRequestException(Messages.SYMBOL_INVALID);
         Integer round = request.getRound();
         if (round == null) throw new InvalidRequestException(Messages.ROUND_REQUIRED);
-        if (round < 1 || round > 100000) throw new InvalidRequestException(Messages.ROUND_INVALID);
+        if (round < DiceRollRequest.MIN_ROUND || round > DiceRollRequest.MAX_ROUND) throw new InvalidRequestException(Messages.ROUND_INVALID);
 
         long now = System.currentTimeMillis();
         removeExpired(now);
@@ -58,14 +59,14 @@ public class DiceRollServiceImpl implements DiceRollService {
         else state.oReady = true;
         state.touchedAtMillis = now;
 
-        if (state.xReady && state.oReady && state.startAtMillis == 0) {
+        if (state.xReady && state.oReady && state.startAtMillis == START_AT_NOT_SET) {
             state.startAtMillis = now + GRACE_MS;
         }
 
         boolean go = state.xReady && state.oReady;
         long delayMs = go ? Math.max(0, state.startAtMillis - now) : 0;
         return new DiceRollResponse(key, tile, round, go ? Messages.ROLL_STATUS_GO : Messages.ROLL_STATUS_WAIT,
-                state.xReady, state.oReady, delayMs, go ? state.startAtMillis : 0,
+                state.xReady, state.oReady, delayMs, go ? state.startAtMillis : START_AT_NOT_SET,
                 go ? Messages.DICE_READY : Messages.DICE_WAITING);
     }
 
@@ -73,7 +74,7 @@ public class DiceRollServiceImpl implements DiceRollService {
         Iterator<RollState> it = rolls.values().iterator();
         while (it.hasNext()) {
             RollState state = it.next();
-            boolean expired = state.startAtMillis != 0
+            boolean expired = state.startAtMillis != START_AT_NOT_SET
                     ? now > state.startAtMillis + GO_HOLD_MS
                     : now - state.touchedAtMillis > WAITING_TTL_MS;
             if (expired) it.remove();

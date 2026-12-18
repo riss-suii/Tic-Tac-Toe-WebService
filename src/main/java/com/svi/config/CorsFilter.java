@@ -15,6 +15,8 @@ import javax.ws.rs.ext.Provider;
 @PreMatching
 @ApplicationScoped
 public class CorsFilter implements ContainerRequestFilter, ContainerResponseFilter {
+    private static final String CORS_MAX_AGE = "3600";
+
     private final AppConfig config;
 
     @Inject
@@ -45,6 +47,6 @@ public class CorsFilter implements ContainerRequestFilter, ContainerResponseFilt
 
         headers.putSingle("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
         headers.putSingle("Access-Control-Allow-Headers", "Content-Type, Accept, Authorization");
-        headers.putSingle("Access-Control-Max-Age", "3600");
+        headers.putSingle("Access-Control-Max-Age", CORS_MAX_AGE);
     }
 }
