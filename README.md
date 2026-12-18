@@ -129,7 +129,7 @@ roll sync (X waits, O releases GO, and a repeat call keeps the same `startAt`). 
 com.svi
   Main
   config/      AppConfig, ConfigProducer, ContextInitializer, CorsFilter
-  constant/    Messages
+  constant/    Messages, ErrorResponses
   controller/  GameController, PlayerController, HealthController, DiceRollController
   service/     GameService, PlayerService, HealthService, DiceRollService (interfaces)
   service/impl GameServiceImpl, PlayerServiceImpl, HealthServiceImpl, DiceRollServiceImpl
@@ -138,6 +138,7 @@ com.svi
   mapper/      MoveMapper
   model/       Move
   exception/   ApiException, InvalidRequestException, RecordNotFoundException,
-               GlobalExceptionHandler
+               ApiExceptionMapper, ConstraintViolationMapper, WebApplicationExceptionMapper,
+               ProcessingExceptionMapper, UnexpectedExceptionMapper
   utils/       FlatFileUtil, MoveValidator, MoveOrdering, Patterns
 ```
