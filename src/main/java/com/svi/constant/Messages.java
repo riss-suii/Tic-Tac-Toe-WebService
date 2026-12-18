@@ -9,6 +9,10 @@ public final class Messages {
     public static final String SERVICE_RUNNING = "Tic Tac Toe web service is running.";
     public static final String STATUS_UP = "UP";
     public static final String STATUS_DOWN = "DOWN";
+    public static final String ROLL_STATUS_WAIT = "WAIT";
+    public static final String ROLL_STATUS_GO = "GO";
+    public static final String DICE_WAITING = "Waiting for the other player to press ROLL.";
+    public static final String DICE_READY = "Both players pressed ROLL.";
 
     public static final String BAD_REQUEST = "Record could not be saved.";
     public static final String NOT_FOUND = "Record not found.";
@@ -37,6 +41,10 @@ public final class Messages {
     public static final String DATE_SAVE_INVALID = "datesave must be yyyy-MM-dd HH:mm:ss";
     public static final String PATH_GAME_ID_INVALID = "gameId must be a UUID";
     public static final String PATH_PLAYER_ID_INVALID = "playerId must be a UUID";
+    public static final String GAME_KEY_REQUIRED = "key is required";
+    public static final String GAME_KEY_INVALID = "key must be 3 to 16 letters or numbers";
+    public static final String ROUND_REQUIRED = "round is required";
+    public static final String ROUND_INVALID = "round must be 1 to 100000";
 
     public static final String UNABLE_TO_SAVE_MOVE = "Unable to save move";
     public static final String UNABLE_TO_READ_RECORDS = "Unable to read records";
